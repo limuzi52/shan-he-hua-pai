@@ -1,0 +1,1887 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0b2226" />
+<link rel="icon" href="data:," />
+<title>山河花牌·花朝卷</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+    background: #08191d; color: #f3ead3;
+    overscroll-behavior: none; -webkit-tap-highlight-color: transparent;
+    user-select: none; -webkit-user-select: none;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button { font-family: inherit; cursor: pointer; background: none; border: none; color: inherit; min-height: 2rem; }
+  button:disabled { cursor: default; }
+  .brush { font-family: "KaiTi", "STKaiti", "Ma Shan Zheng", "Songti SC", serif; font-weight: 700; }
+  .screen { position: relative; min-height: 100dvh; overflow: hidden; }
+  .wrap { position: relative; z-index: 10; margin: 0 auto; width: 100%; max-width: 36rem; padding: 0 1.25rem 2.5rem; }
+  .backdrop { pointer-events: none; position: absolute; inset: 0; overflow: hidden; }
+  .backdrop .sky { position: absolute; inset: 0; background: linear-gradient(180deg,#08191d 0%,#0b2226 34%,#0e2f2b 68%,#0a2018 100%); }
+  .backdrop .moon { position: absolute; width: 62px; height: 62px; right: 2%; top: 13%; border-radius: 50%; opacity: .6;
+    background: radial-gradient(circle,#f7ecc8 0%,#e8d9a0 55%,rgba(232,217,160,0) 72%); animation: glow 2.2s ease-in-out infinite; }
+  .backdrop .mountains { position: absolute; bottom: 0; left: 0; width: 100%; height: 46%; }
+  .backdrop .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 6rem;
+    background: linear-gradient(180deg,transparent,rgba(6,18,16,.85)); }
+  @keyframes glow { 0%,100% { opacity: .45; } 50% { opacity: .8; } }
+  .petal { position: absolute; top: -4%; border-radius: 70% 0 70% 0;
+    background: radial-gradient(circle at 35% 35%, rgba(248,205,205,.95), rgba(216,130,140,.55));
+    animation: petal-fall linear infinite; pointer-events: none; }
+  @keyframes petal-fall {
+    0% { transform: translate(0,-4vh) rotate(0); opacity: 0; }
+    8% { opacity: .85; }
+    50% { transform: translate(4vw,48vh) rotate(190deg); }
+    100% { transform: translate(-3vw,104vh) rotate(360deg); opacity: .15; }
+  }
+  .lantern { position: absolute; top: 0; z-index: 10; pointer-events: none; transform-origin: top center;
+    animation: sway 4.6s ease-in-out infinite; text-align: center; }
+  @keyframes sway { 0%,100% { transform: rotate(3.2deg); } 50% { transform: rotate(-3.2deg); } }
+  .lantern .string { width: 1px; height: 34px; margin: 0 auto; background: rgba(201,162,75,.7); }
+  .lantern .body { position: relative; width: 44px; height: 52px; margin: 0 auto; border-radius: 46%;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 42%,#ffb35c 0%,#e06a2c 55%,#b33a1e 100%);
+    box-shadow: 0 0 26px rgba(255,150,60,.55), inset 0 0 12px rgba(120,30,0,.5);
+    color: #fff3d6; font-size: 18px; }
+  .lantern .tassel { width: 4px; height: 16px; margin: 0 auto; border-radius: 2px; background: #c33b2e; }
+  @keyframes rise { from { transform: translateY(18px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .anim-rise { animation: rise .4s ease both; }
+  @keyframes shake-x { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+  .anim-shake { animation: shake-x .32s ease; }
+  @keyframes screen-shake { 0%,100% { transform: translate(0,0); } 25% { transform: translate(2px,-2px); }
+    50% { transform: translate(-3px,2px); } 75% { transform: translate(2px,1px); } }
+  .anim-screen-shake { animation: screen-shake .3s ease; }
+  @keyframes flip-in { from { transform: rotateY(90deg) scale(.92); } to { transform: rotateY(0) scale(1); } }
+  .anim-flip { animation: flip-in .32s ease; }
+  @keyframes deal-in { from { transform: translateY(-46px) scale(.9); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+  .anim-deal { animation: deal-in .35s ease both; }
+  @keyframes star-pop { 0% { transform: scale(0) rotate(-30deg); opacity: 0; }
+    70% { transform: scale(1.35) rotate(6deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+  .anim-star { animation: star-pop .55s ease both; }
+  @keyframes grand-flash { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
+  .anim-grand { animation: grand-flash 1.5s ease-out forwards; }
+  .particle { position: absolute; pointer-events: none; border-radius: 60% 0 60% 0; animation: particle-fly .85s ease-out forwards; }
+  @keyframes particle-fly { 0% { transform: translate(0,0) rotate(0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.35); opacity: 0; } }
+  .float-word { position: absolute; z-index: 40; transform: translateX(-50%); text-align: center; pointer-events: none;
+    animation: float-word 1.25s ease-out forwards; text-shadow: 0 2px 0 rgba(0,0,0,.35), 0 0 22px rgba(232,201,106,.75); }
+  @keyframes float-word { 0% { transform: translate(-50%,14px) scale(.7); opacity: 0; }
+    18% { transform: translate(-50%,0) scale(1.12); opacity: 1; }
+    32% { transform: translate(-50%,-4px) scale(1); }
+    100% { transform: translate(-50%,-52px) scale(1.02); opacity: 0; } }
+
+  /* 牌 */
+  .playing-card { position: relative; border-radius: 7px; border: 1px solid #c9a24b;
+    background: radial-gradient(ellipse at 30% 20%, rgba(201,162,75,.14), transparent 55%),
+      linear-gradient(160deg,#f8f1dc 0%,#f3ead3 55%,#e9dcbc 100%);
+    box-shadow: inset 0 0 0 2px rgba(201,162,75,.35), inset 0 -6px 10px rgba(120,90,30,.12),
+      0 3px 6px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.25);
+    transition: transform .16s ease, box-shadow .16s ease, filter .16s ease; }
+  .card-back { position: relative; border-radius: 7px; border: 1px solid #c9a24b;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 42%, rgba(201,162,75,.28) 0 18%, transparent 19%),
+      repeating-linear-gradient(45deg, rgba(201,162,75,.08) 0 2px, transparent 2px 7px),
+      linear-gradient(160deg,#17594a 0%,#0e3d33 60%,#0a2e27 100%);
+    box-shadow: inset 0 0 0 2px rgba(201,162,75,.4), 0 3px 6px rgba(0,0,0,.45); }
+  .card-selected { transform: translateY(-10px) scale(1.05);
+    box-shadow: inset 0 0 0 2px rgba(201,162,75,.6), 0 0 0 2px #e8c96a,
+      0 0 18px rgba(232,201,106,.85), 0 12px 18px rgba(0,0,0,.5); }
+  .card-hint { box-shadow: 0 0 0 2px #7ee2b8, 0 0 16px rgba(126,226,184,.9), 0 6px 12px rgba(0,0,0,.5); }
+  .card-eliminating { filter: brightness(1.5) saturate(1.4);
+    box-shadow: 0 0 22px rgba(255,220,130,.95), 0 0 0 2px #ffe9a8; animation: card-burst .45s ease-in forwards; }
+  @keyframes card-burst { 0% { transform: scale(1.06); opacity: 1; }
+    55% { transform: scale(1.14) rotate(-2deg); opacity: 1; }
+    100% { transform: scale(.6) rotate(4deg); opacity: 0; } }
+  .card-corner { position: absolute; left: 3px; top: 2px; display: flex; flex-direction: column;
+    align-items: center; line-height: 1; }
+  .card-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .card-seal { position: absolute; bottom: 3px; right: 3px; display: flex; align-items: center; justify-content: center;
+    border-radius: 3px; background: #c33b2e; color: #fff; font-weight: 900; transform: rotate(-6deg);
+    box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .card-overlay { position: absolute; inset: 0; border-radius: 7px; }
+  .card-wild-tag { position: absolute; left: 50%; top: 2px; transform: translateX(-50%); white-space: nowrap;
+    border-radius: 999px; background: #b3541e; padding: 1px 6px; font-size: 9px; font-weight: 700; color: #ffe9a8; }
+
+  /* 通用控件 */
+  .icon-btn { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none;
+    border-radius: 50%; border: 1px solid rgba(201,162,75,.4); background: rgba(0,0,0,.25); color: #f3ead3; }
+  .gold-btn { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%;
+    border-radius: 999px; padding: .8rem 1rem; font-size: 1rem; font-weight: 900; color: #231a05;
+    background: linear-gradient(160deg,#e8c96a,#c9a24b); }
+  .ghost-btn { display: flex; align-items: center; justify-content: center; gap: .5rem; flex: 1;
+    border-radius: 999px; padding: .65rem 1rem; font-size: .875rem; font-weight: 700; color: #f3ead3;
+    border: 1px solid rgba(201,162,75,.6); }
+  .menu-card { border-radius: 1rem; border: 1px solid rgba(201,162,75,.45); background: rgba(0,0,0,.3);
+    padding: .9rem 1rem; text-align: left; color: #f3ead3; width: 100%; }
+  .menu-card .t { display: flex; align-items: center; gap: .5rem; font-weight: 900; font-size: 1rem; }
+  .menu-card .t svg { color: #e8c96a; }
+  .menu-card .s { display: block; margin-top: 2px; font-size: .75rem; color: #9db8ad; }
+  .panel { border-radius: 1rem; border: 1px solid rgba(255,255,255,.1); background: rgba(0,0,0,.25); padding: 1rem; }
+  .panel h2 { font-size: 1.125rem; color: #ffe9a8; }
+  .modal-bg { position: absolute; inset: 0; z-index: 50; display: flex; justify-content: center;
+    background: rgba(0,0,0,.55); padding: 1rem; }
+  .ach-toast { position: fixed; left: 0; right: 0; top: 1rem; z-index: 60; display: flex; justify-content: center;
+    padding: 0 1rem; pointer-events: none; }
+  .ach-toast span { display: flex; align-items: center; gap: .5rem; border-radius: 999px;
+    border: 1px solid rgba(232,201,106,.7); background: rgba(35,26,5,.92); padding: .5rem 1rem;
+    font-size: .875rem; font-weight: 900; color: #ffe9a8; box-shadow: 0 18px 40px rgba(0,0,0,.5); }
+  @media (prefers-reduced-motion: reduce) { .petal, .lantern { animation: none; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+/* 《山河花牌·花朝卷》独立网页版：纯静态单文件，进度存本机 localStorage，每位玩家各自独立。 */
+
+/* ---------------- 数据 ---------------- */
+var SUITS = [
+  { name: "剑", color: "#1d7a5f", soft: "#dcefe6", move: "一剑封喉" },
+  { name: "梅", color: "#c33b2e", soft: "#f7e3de", move: "落英缤纷" },
+  { name: "月", color: "#b8860b", soft: "#f5ecd2", move: "月满西楼" },
+  { name: "酒", color: "#7b4b94", soft: "#ece1f2", move: "醉里挑灯" },
+  { name: "琴", color: "#2e5f8a", soft: "#dde8f2", move: "高山流水" },
+  { name: "如意", color: "#b3541e", soft: "#f7e8d8", move: "如意顺心" }
+];
+var RANK_CN = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+var CHARS = {
+  shen: { name: "沈听澜", title: "花朝山庄少庄主", color: "#14532d" },
+  su: { name: "苏听雪", title: "江南琴师", color: "#2e5f8a" },
+  jiu: { name: "老酒鬼", title: "山庄老管家 · 陆九章", color: "#7b4b94" },
+  liu: { name: "柳如是", title: "六扇门捕快", color: "#c33b2e" },
+  wu: { name: "千面客", title: "爱开玩笑的说书人", color: "#8a5a2b" }
+};
+var CHAPTERS = ["初入江湖", "江南听雨", "塞北行歌", "花朝雅集"];
+var LEVELS = [
+  {
+    id: 1, place: "花溪渡口", kind: "渡口", chapter: 0, cols: 7, depth: 4, suitCount: 3,
+    goals: [{ suit: 1, count: 9 }], moves: 30, deals: 4, locked: 0, ice: 0, wild: 0,
+    tip: "叠牌凑三张同花色，就消除！把小牌叠到大它一点的牌上。",
+    intro: [
+      { who: "shen", text: "花朝山庄的《花朝卷》散作了十二页，流落各地。花朝节前，我得把它们一页页集回来，拼成全卷。" },
+      { who: "jiu", text: "少庄主，想过江？戏班的大船还差个压舱的——陪老头子打完这局牌，赢了，船和散页的消息都归你。" },
+      { who: "shen", text: "陆伯，您不在山庄享福，倒在渡口摆起牌局了。也罢，一言为定，这一路由我边走边集。" },
+    ],
+    outro: [
+      { who: "jiu", text: "啧，好手法！戏班顺利过河，船家说第一页就压在渡口的灯笼底下，拿去吧。下一页，听说在临江酒楼。" },
+      { who: "shen", text: "多谢陆伯。……人呢？只剩一坛酒，和一张写着『江南见』的字条。" },
+    ],
+  },
+  {
+    id: 2, place: "临江酒楼", kind: "酒楼", chapter: 0, cols: 7, depth: 5, suitCount: 3,
+    goals: [{ suit: 0, count: 9 }, { suit: 1, count: 6 }], moves: 32, deals: 4, locked: 0, ice: 0, wild: 0,
+    tip: "双击一张牌，它会自动飞到最佳落点。",
+    intro: [
+      { who: "liu", text: "六扇门柳如是，巡街到此。临江酒楼的镇店酒方不见了，掌柜急得团团转——沈少庄主，搭把手？" },
+      { who: "shen", text: "酒方和花朝卷的散页，说不定夹在一处。摆牌吧，赢了掌柜，酒方散页一起找。" },
+    ],
+    outro: [
+      { who: "liu", text: "找到了！酒方夹在散页里，掌柜把两样都送了你，还附赠一坛好酒。牌品即人品，这一路我陪你走。" },
+      { who: "shen", text: "有柳捕快同行，江南的路都亮堂了。下一页，夜雨驿站。" },
+    ],
+  },
+  {
+    id: 3, place: "夜雨驿站", kind: "驿站", chapter: 0, cols: 8, depth: 5, suitCount: 4,
+    goals: [{ suit: 2, count: 9 }, { suit: 3, count: 6 }], moves: 34, deals: 4, locked: 0, ice: 0, wild: 0,
+    tip: "点牌堆可以发牌，每列补一张。发牌也可能直接凑成消除！",
+    intro: [
+      { who: "su", text: "雨夜驿站，公子也是来躲雨的？驿站的引路灯被风吹走了，驿卒正愁呢。这局牌解开，说不定就找到灯了。" },
+      { who: "shen", text: "苏姑娘的琴声，我在渡口就听见了。先解牌，再寻灯。" },
+    ],
+    outro: [
+      { who: "su", text: "灯在牌桌底下，散页就卷在灯罩里。师父说，花朝卷记的是天下风物与人情，果然页页都有故事。" },
+      { who: "shen", text: "苏姑娘若不嫌弃，随我们一起走吧。琴声配牌局，正好。" },
+    ],
+  },
+  {
+    id: 4, place: "苏堤琴社", kind: "琴社", chapter: 1, cols: 8, depth: 5, suitCount: 5,
+    goals: [{ suit: 4, count: 9 }, { suit: 1, count: 6 }], moves: 40, deals: 5, locked: 2, ice: 0, wild: 0,
+    tip: "被花绳系住的牌不能移动。在它相邻列消除同花色牌，即可震松绳结。",
+    intro: [
+      { who: "su", text: "琴社筹备花朝雅集，要凑齐一套花牌。只是有些牌被花绳系住了，动弹不得。" },
+      { who: "liu", text: "花绳而已。相邻列消除同花色，劲力传过去，绳结自会松开。动手吧。" },
+    ],
+    outro: [
+      { who: "su", text: "花牌凑齐了，散页就藏在琴匣夹层里。师父的字条写着：『花朝卷不在山庄，在人心。』" },
+      { who: "shen", text: "说得好。集页是小事，一路上的人情，才是全卷。" },
+    ],
+  },
+  {
+    id: 5, place: "烟雨长廊", kind: "长廊", chapter: 1, cols: 8, depth: 6, suitCount: 4,
+    goals: [{ suit: 0, count: 9 }, { suit: 2, count: 6 }], moves: 40, deals: 5, locked: 3, ice: 0, wild: 0,
+    intro: [
+      { who: "jiu", text: "哟，又见面了。长廊这头是江南，那头是塞北。卖花阿婆的担子翻了，先帮她把花牌理顺？" },
+      { who: "shen", text: "陆伯每次出现，都恰好有散页的消息。您是不是知道些什么？" },
+      { who: "jiu", text: "知道酒在哪儿。赢了这局，我告诉你下一页藏在哪儿，还请你喝一杯。" },
+    ],
+    outro: [
+      { who: "jiu", text: "阿婆的花担子理好了，散页压在花篮底下。下一站姑苏夜市——那儿有个爱开玩笑的千面客，专爱藏东西考验人。" },
+      { who: "liu", text: "千面客？我在夜市巡街时听过他，倒是个热心肠的说书人。" },
+    ],
+  },
+  {
+    id: 6, place: "姑苏夜市", kind: "夜市", chapter: 1, cols: 8, depth: 6, suitCount: 5,
+    goals: [{ suit: 1, count: 9 }, { suit: 3, count: 6 }], moves: 44, deals: 5, locked: 3, ice: 0, wild: 0,
+    tip: "五种花色齐登场。先盯住目标花色，别贪多。",
+    intro: [
+      { who: "liu", text: "夜市灯会，人山人海。千面客在牌摊上留了话：赢下这局，散页和灯谜的谜底一起奉上。" },
+      { who: "su", text: "我以琴声为号。沈公子，放心落牌，乡亲们都看着呢。" },
+    ],
+    outro: [
+      { who: "wu", text: "好牌技！散页在此，附赠一个消息：塞北驿站的年货还没送到，下一页，就在年货车上。" },
+      { who: "shen", text: "千面客先生……人呢？只剩一盏花灯，和满街的笑声。他倒真爱开玩笑。" },
+    ],
+  },
+  {
+    id: 7, place: "雁门关外", kind: "关隘", chapter: 2, cols: 8, depth: 6, suitCount: 5,
+    goals: [{ suit: 0, count: 9 }, { suit: 4, count: 9 }], moves: 42, deals: 5, locked: 2, ice: 3, wild: 0,
+    tip: "冰封牌被消除时只碎冰、不消失，碎冰后下一回合才能真正消除。",
+    intro: [
+      { who: "liu", text: "塞北的风能把牌都冻住。年货车陷在雪里，先把这局牌打完，驿卒们才有力气推车。" },
+      { who: "shen", text: "年货送到，驿站的冬天就暖和了。散页不急，人先暖和。" },
+    ],
+    outro: [
+      { who: "su", text: "年货送到了，驿卒们分了糖和酒，散页就夹在年货清单里。关外的月亮，真圆。" },
+      { who: "shen", text: "花朝卷里记塞北的这一页，今晚我算亲眼见过了。" },
+    ],
+  },
+  {
+    id: 8, place: "关山驿", kind: "驿站", chapter: 2, cols: 9, depth: 6, suitCount: 5,
+    goals: [{ suit: 2, count: 9 }, { suit: 3, count: 9 }], moves: 44, deals: 5, locked: 0, ice: 4, wild: 0,
+    intro: [
+      { who: "jiu", text: "关山驿的老驿卒，是我多年的酒友。他说散页在他手里，条件是陪他把这局牌打痛快。" },
+      { who: "shen", text: "陆伯对沿途的驿站，好像比我还熟。" },
+      { who: "jiu", text: "咳，喝酒喝多了，记性反而好。落牌落牌。" },
+    ],
+    outro: [
+      { who: "jiu", text: "赢了！散页拿去。老驿卒还捎句话：大漠集市上，千面客摆了个牌局，专等你。" },
+      { who: "liu", text: "这千面客，倒像一路给我们指路的。" },
+    ],
+  },
+  {
+    id: 9, place: "大漠孤烟", kind: "大漠", chapter: 2, cols: 9, depth: 6, suitCount: 5,
+    goals: [{ suit: 1, count: 12 }, { suit: 0, count: 9 }], moves: 46, deals: 6, locked: 3, ice: 4, wild: 0,
+    intro: [
+      { who: "liu", text: "大漠集市，驼队歇脚。千面客的牌局就摆在茶棚下，赢了散页归你，还请全集市喝茶。" },
+      { who: "su", text: "沈公子，放心落牌。这一局，赢的是热闹。" },
+    ],
+    outro: [
+      { who: "wu", text: "痛快！散页奉上。最后一程回花朝山庄吧——花朝雅集上，还有个惊喜等着你们。" },
+      { who: "shen", text: "千面客先生，惊喜是什么？……又不见了，只剩茶香和笑声。" },
+    ],
+  },
+  {
+    id: 10, place: "千面茶楼", kind: "茶楼", chapter: 3, cols: 9, depth: 7, suitCount: 5,
+    goals: [{ suit: 4, count: 9 }, { suit: 2, count: 9 }], moves: 48, deals: 6, locked: 0, ice: 3, wild: 2,
+    tip: "如意牌是老酒鬼的宝贝，万能花色，可与任意花色凑成三连消除。",
+    intro: [
+      { who: "wu", text: "欢迎来到千面茶楼！这一局，我把老酒鬼的如意牌借你——万能花色，跟谁都能凑成三连。" },
+      { who: "jiu", text: "我的如意牌可是宝贝，输了要赔我一坛好酒。赢了，散页和茶点都归你。" },
+    ],
+    outro: [
+      { who: "wu", text: "如意牌用得漂亮！散页在此。山庄的花朝雅集快到了，乡亲们都等着看完整的花朝卷呢。" },
+      { who: "su", text: "回山庄吧。这一路集的页，该回家了。" },
+    ],
+  },
+  {
+    id: 11, place: "花朝山庄", kind: "山庄", chapter: 3, cols: 9, depth: 7, suitCount: 5,
+    goals: [{ suit: 0, count: 12 }, { suit: 1, count: 9 }], moves: 50, deals: 6, locked: 4, ice: 3, wild: 2,
+    intro: [
+      { who: "shen", text: "回来了。梅树开得正好，乡亲们帮忙布置雅集，最后一页散页，就藏在这局牌里。" },
+      { who: "liu", text: "布置会场、摆牌局，两不耽误。动手吧，少庄主。" },
+      { who: "jiu", text: "老头子我……先去后院看看酒窖，咳。" },
+    ],
+    outro: [
+      { who: "su", text: "最后一页找到了！十二页集齐，只差在雅集上拼成全卷。" },
+      { who: "shen", text: "明日花朝，邀一路相识的乡亲们都来。这一卷，是大家一起集回来的。" },
+    ],
+  },
+  {
+    id: 12, place: "花朝雅集", kind: "雅集", chapter: 3, cols: 9, depth: 7, suitCount: 5,
+    goals: [{ suit: 0, count: 9 }, { suit: 1, count: 9 }, { suit: 2, count: 9 }], moves: 58, deals: 6, locked: 3, ice: 3, wild: 3,
+    tip: "最后一局。连锁消除九张以上，触发「山河大阵」！",
+    intro: [
+      { who: "wu", text: "花朝雅集，最后一局！赢下它，花朝卷当场拼成，我也把惊喜揭晓。" },
+      { who: "jiu", text: "咳咳……少庄主，落牌吧。这一局，老头子陪你打完。" },
+    ],
+    outro: [
+      { who: "jiu", text: "惊喜揭晓——千面客是我多年的老友，散页是我们一起藏的，就想让你走出山庄，看看真正的山河人情。" },
+      { who: "wu", text: "这一路你帮了戏班、酒楼、驿站和集市。花朝卷拼成的，不只是纸页，是人心。" },
+      { who: "su", text: "梅树下，我为你们弹一曲《花朝卷》。花朝雅集，团团圆圆。" },
+      { who: "shen", text: "谢谢大家。花朝卷从此挂在山庄大堂——江湖的山河，本就该由江湖人一起守、一起看。" },
+    ],
+  },
+];
+var ACHIEVEMENTS = [
+  { id: "triple_first", name: "一剑封喉", desc: "第一次消除牌" },
+  { id: "first_win", name: "初入江湖", desc: "赢下第一关" },
+  { id: "chain3", name: "连环三叠", desc: "单局连锁达到 ×3" },
+  { id: "ten_elim", name: "十连击", desc: "单局消除十次" },
+  { id: "grand", name: "山河大阵", desc: "触发一次山河大阵" },
+  { id: "wild_use", name: "如意顺心", desc: "用如意牌凑成消除" },
+  { id: "no_item", name: "不假外物", desc: "不用道具通关一关" },
+  { id: "chapter2", name: "江南听雨", desc: "通关第二章" },
+  { id: "three_star5", name: "星满江湖", desc: "累计五关三星" },
+  { id: "daily", name: "每日一局", desc: "完成一次每日挑战" },
+  { id: "all_clear", name: "拼回花朝卷", desc: "集齐十二页散页，通关全部关卡" },
+];
+
+/* ---------------- 核心规则（与原版一致） ---------------- */
+function defaultProgress() {
+  return { unlocked: 1, stars: [0,0,0,0,0,0,0,0,0,0,0,0], bestScores: [0,0,0,0,0,0,0,0,0,0,0,0],
+    items: { sword: 3, see: 3, shuffle: 2, wine: 2 }, achievements: [], dailyBest: {}, muted: false, totalWins: 0 };
+}
+function mulberry32(seed) {
+  var a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashSeed(s) {
+  var h = 2166136261;
+  for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function movableFrom(col, index) {
+  if (index < 0 || index >= col.length) return false;
+  for (var i = index; i < col.length; i++) {
+    var c = col[i];
+    if (!c.faceUp || c.special === "locked" || c.special === "ice") return false;
+    if (i > index && c.rank !== col[i - 1].rank - 1) return false;
+  }
+  return true;
+}
+function canDrop(rank, dest) {
+  if (dest.length === 0) return true;
+  var top = dest[dest.length - 1];
+  return top.faceUp && top.rank === rank + 1;
+}
+function legalMoves(cols) {
+  var moves = [];
+  cols.forEach(function (col, from) {
+    for (var index = 0; index < col.length; index++) {
+      if (!movableFrom(col, index)) continue;
+      var rank = col[index].rank;
+      cols.forEach(function (dest, to) {
+        if (to === from) return;
+        if (dest.length === 0 && index === 0) return;
+        if (canDrop(rank, dest)) moves.push({ from: from, index: index, to: to });
+      });
+    }
+  });
+  return moves;
+}
+function findMatch(col, goalSuits) {
+  if (col.length < 3) return null;
+  if (col.length >= 9) {
+    var top9 = col.slice(-9);
+    var suitSet = {};
+    top9.forEach(function (c) { if (c.suit !== 5) suitSet[c.suit] = true; });
+    var ok = Object.keys(suitSet).length <= 1 && top9.every(function (c, i) {
+      return c.faceUp && c.special !== "locked" && !c.thawed && c.rank === 9 - i;
+    });
+    if (ok) {
+      var f = top9.filter(function (c) { return c.suit !== 5; })[0];
+      return { suit: f ? f.suit : (goalSuits[0] != null ? goalSuits[0] : 0), cards: top9, grand: true };
+    }
+  }
+  var suit = null, group = [];
+  for (var i = col.length - 1; i >= 0; i--) {
+    var c = col[i];
+    if (!c.faceUp || c.special === "locked" || c.thawed) break;
+    if (c.suit === 5) { group.push(c); continue; }
+    if (suit === null) { suit = c.suit; group.push(c); continue; }
+    if (c.suit === suit) { group.push(c); continue; }
+    break;
+  }
+  if (group.length >= 3) {
+    return { suit: suit !== null ? suit : (goalSuits[0] != null ? goalSuits[0] : 0), cards: group.reverse(), grand: false };
+  }
+  return null;
+}
+var nextId = 1;
+function makeCard(suit, rank, faceUp, special) {
+  return { id: nextId++, suit: suit, rank: rank, faceUp: faceUp, special: special || "none" };
+}
+function buildBoard(level, rng) {
+  function pickSuit() { return Math.floor(rng() * level.suitCount); }
+  var cols = [];
+  for (var c = 0; c < level.cols; c++) {
+    var depth = Math.max(3, level.depth + (rng() < 0.3 ? -1 : rng() < 0.2 ? 1 : 0));
+    var col = [], prevSuit = null, prevRank = 0;
+    for (var i = 0; i < depth; i++) {
+      var faceUp = i >= depth - 2;
+      var suit = (prevSuit !== null && rng() < (faceUp ? 0.62 : 0.46)) ? prevSuit : pickSuit();
+      var rank = 1 + Math.floor(rng() * 9);
+      if (prevRank > 1 && rng() < (faceUp ? 0.5 : 0.32)) rank = prevRank - 1;
+      col.push(makeCard(suit, rank, faceUp));
+      prevSuit = suit; prevRank = rank;
+    }
+    cols.push(col);
+  }
+  function placeSpecial(count, special) {
+    var placed = 0, guard = 0;
+    while (placed < count && guard++ < 100) {
+      var ci = Math.floor(rng() * cols.length);
+      var col = cols[ci];
+      var idx = col.length - 1 - (rng() < 0.5 ? 0 : 1);
+      var card = col[idx];
+      if (!card || card.special !== "none") continue;
+      if (special === "wild") { card.suit = 5; card.special = "wild"; }
+      else card.special = special;
+      placed++;
+    }
+  }
+  placeSpecial(level.locked, "locked");
+  placeSpecial(level.ice, "ice");
+  placeSpecial(level.wild, "wild");
+  var stock = [];
+  for (var d = 0; d < level.deals; d++) {
+    var row = [];
+    for (var k = 0; k < level.cols; k++) row.push(makeCard(pickSuit(), 1 + Math.floor(rng() * 9), true));
+    stock.push(row);
+  }
+  return { cols: cols, stock: stock };
+}
+function moveCausesMatch(cols, m, goalSuits) {
+  var next = cols.map(function (c) { return c.slice(); });
+  var stack = next[m.from].splice(m.index);
+  next[m.to] = next[m.to].concat(stack);
+  return findMatch(next[m.to], goalSuits) !== null;
+}
+function generateBoard(level, seed) {
+  var goalSuits = level.goals.map(function (g) { return g.suit; });
+  for (var attempt = 0; attempt < 300; attempt++) {
+    var board = buildBoard(level, mulberry32(seed + attempt * 7919));
+    var moves = legalMoves(board.cols);
+    if (moves.length >= 3 && moves.some(function (m) { return moveCausesMatch(board.cols, m, goalSuits); })) return board;
+  }
+  var b2 = buildBoard(level, mulberry32(seed));
+  var s = goalSuits[0] != null ? goalSuits[0] : 1;
+  var c0 = b2.cols[0], c1 = b2.cols[1];
+  c0[c0.length - 2] = makeCard(s, 7, true);
+  c0[c0.length - 1] = makeCard(s, 6, true);
+  c1[c1.length - 1] = makeCard(s, 5, true);
+  return b2;
+}
+function tuneDealCard(card, col, rng) {
+  var top = col[col.length - 1];
+  if (!top || !top.faceUp) return card;
+  var tuned = Object.assign({}, card);
+  var second = col[col.length - 2];
+  var pairOnTop = second && second.faceUp && second.suit === top.suit && top.suit !== 5;
+  if (rng() < (pairOnTop ? 0.78 : 0.52) && top.suit !== 5) tuned.suit = top.suit;
+  if (rng() < 0.4 && top.rank > 1) tuned.rank = top.rank - 1;
+  return tuned;
+}
+function dailyLevel(dateStr) {
+  var rng = mulberry32(hashSeed("daily-" + dateStr));
+  var suits = [0, 1, 2, 3, 4];
+  var a = suits.splice(Math.floor(rng() * suits.length), 1)[0];
+  var b = suits.splice(Math.floor(rng() * suits.length), 1)[0];
+  return { id: 0, place: "每日挑战", kind: "挑战", chapter: 0, cols: 8, depth: 6, suitCount: 5,
+    goals: [{ suit: a, count: 9 }, { suit: b, count: 9 }],
+    moves: 44, deals: 5, locked: 2, ice: 2, wild: 1, intro: [], outro: [] };
+}
+function starsFor(movesLeft, totalMoves, score) {
+  var ratio = movesLeft / totalMoves;
+  if (ratio >= 0.35 || score >= 2600) return 3;
+  if (ratio >= 0.15 || score >= 1600) return 2;
+  return 1;
+}
+
+/* ---------------- 音效（WebAudio 合成古筝） ---------------- */
+var audioCtx = null, audioMuted = false;
+function ensureCtx() {
+  if (!audioCtx) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+var PENTA = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+function pluck(freq, when, gainPeak, dur) {
+  when = when || 0; gainPeak = gainPeak || 0.22; dur = dur || 0.9;
+  var ac = ensureCtx();
+  if (!ac || audioMuted) return;
+  var t = ac.currentTime + when;
+  var osc = ac.createOscillator(); osc.type = "triangle";
+  osc.frequency.setValueAtTime(freq * 1.01, t);
+  osc.frequency.exponentialRampToValueAtTime(freq, t + 0.03);
+  var osc2 = ac.createOscillator(); osc2.type = "sine"; osc2.frequency.value = freq * 2;
+  var g = ac.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(gainPeak, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  var g2 = ac.createGain();
+  g2.gain.setValueAtTime(gainPeak * 0.35, t);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.4);
+  var bufferSize = Math.floor(ac.sampleRate * 0.03);
+  var buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+  var data = buffer.getChannelData(0);
+  for (var i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+  var noise = ac.createBufferSource(); noise.buffer = buffer;
+  var ng = ac.createGain(); ng.gain.value = gainPeak * 0.25;
+  var filter = ac.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.value = freq * 3;
+  osc.connect(g); g.connect(ac.destination);
+  osc2.connect(g2); g2.connect(ac.destination);
+  noise.connect(filter); filter.connect(ng); ng.connect(ac.destination);
+  osc.start(t); osc.stop(t + dur);
+  osc2.start(t); osc2.stop(t + dur * 0.4);
+  noise.start(t);
+}
+var sfx = {
+  select: function () { pluck(PENTA[4], 0, 0.08, 0.3); },
+  move: function () { pluck(PENTA[2], 0, 0.14, 0.5); pluck(PENTA[3], 0.05, 0.1, 0.5); },
+  deal: function () { for (var i = 0; i < 4; i++) pluck(PENTA[i + 2], i * 0.06, 0.1, 0.5); },
+  flip: function () { pluck(PENTA[5], 0, 0.1, 0.4); },
+  invalid: function () {
+    var ac = ensureCtx(); if (!ac || audioMuted) return;
+    var t = ac.currentTime;
+    var osc = ac.createOscillator(); osc.type = "sine";
+    osc.frequency.setValueAtTime(140, t);
+    osc.frequency.exponentialRampToValueAtTime(90, t + 0.15);
+    var g = ac.createGain();
+    g.gain.setValueAtTime(0.15, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    osc.connect(g); g.connect(ac.destination);
+    osc.start(t); osc.stop(t + 0.2);
+  },
+  eliminate: function (suit, combo) {
+    var base = Math.min(suit + combo - 1, 5);
+    for (var i = 0; i < 3; i++) pluck(PENTA[Math.min(base + i * 2, PENTA.length - 1)], i * 0.07, 0.2, 1.0);
+  },
+  grand: function () { for (var i = 0; i < 8; i++) pluck(PENTA[Math.min(i + 2, PENTA.length - 1)], i * 0.09, 0.22, 1.4); },
+  item: function () { pluck(PENTA[6], 0, 0.16, 0.7); pluck(PENTA[8], 0.08, 0.14, 0.9); },
+  win: function () { [0,2,4,5,7,9].forEach(function (n, i) { pluck(PENTA[n], i * 0.14, 0.22, 1.6); }); },
+  lose: function () { [4,3,2,0].forEach(function (n, i) { pluck(PENTA[n] / 2, i * 0.18, 0.16, 1.2); }); }
+};
+function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+/* ---------------- 图标与纹样（内联 SVG） ---------------- */
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+var ICON_PATHS = {
+  chevron: '<path d="m15 18-6-6 6-6"/>',
+  volume: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
+  mute: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>',
+  rotate: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  play: '<path d="m6 4 14 8-14 8z" fill="currentColor" stroke="none"/>',
+  map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  trophy: '<path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1"/>',
+  sword: '<path d="M14.5 12.5 5 22M16 16l4-4M19 3l2 2-9.5 9.5a2.1 2.1 0 0 1-3-3z"/><path d="m13 7 4 4"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+  shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+  wine: '<path d="M8 22h8M12 15v7M5 2h14l-1.5 7a5.5 5.5 0 0 1-11 0z"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  bulb: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/>',
+  layers: '<path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/>',
+  star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  snow: '<path d="M12 2v20M4 6l16 12M20 6 4 18M12 2l-2 3M12 2l2 3M12 22l-2-3M12 22l2-3"/>',
+  award: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-2 8 5.5-3 5.5 3-2-8"/>',
+  sparkles: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>',
+  home: '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22v-8h6v8"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>'
+};
+function icon(name, size, fill) {
+  size = size || 20;
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="' + (fill || "none") +
+    '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    ICON_PATHS[name] + '</svg>';
+}
+function suitIcon(suit, size) {
+  var c = SUITS[suit].color;
+  var open = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-hidden="true"';
+  if (suit === 0) return open + ' fill="none" stroke="' + c + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M34 4 L38 8 L20 30 L14 28 L16 22 Z" fill="' + c + '" fill-opacity="0.16"/><path d="M14 28 L20 34"/>' +
+    '<path d="M17 31 L9 39"/><circle cx="7.5" cy="40.5" r="2.6" fill="' + c + '" stroke="none"/>' +
+    '<path d="M34 4 L18 26" stroke-width="1.4" opacity="0.6"/></svg>';
+  if (suit === 1) {
+    var petals = [0,72,144,216,288].map(function (deg) {
+      return '<ellipse cx="24" cy="13.5" rx="6.4" ry="8.6" fill="' + c + '" fill-opacity="0.88" transform="rotate(' + deg + ' 24 24)"/>';
+    }).join("");
+    var dots = [0,60,120,180,240,300].map(function (deg) {
+      return '<circle cx="' + (24 + 5.4 * Math.cos(deg * Math.PI / 180)).toFixed(1) + '" cy="' +
+        (24 + 5.4 * Math.sin(deg * Math.PI / 180)).toFixed(1) + '" r="1.25" fill="#e8c96a"/>';
+    }).join("");
+    return open + '>' + petals + '<circle cx="24" cy="24" r="3.4" fill="#f3ead3"/>' + dots + '</svg>';
+  }
+  if (suit === 2) return open + '><path d="M32 5 A19 19 0 1 0 43 33 A15 15 0 0 1 32 5 Z" fill="' + c + '" fill-opacity="0.92"/>' +
+    '<path d="M36 10 l1.6 3.6 3.6 1.6 -3.6 1.6 -1.6 3.6 -1.6 -3.6 -3.6 -1.6 3.6 -1.6 Z" fill="#e8c96a"/>' +
+    '<circle cx="14" cy="12" r="1.6" fill="' + c + '" opacity="0.7"/></svg>';
+  if (suit === 3) return open + ' fill="none" stroke="' + c + '" stroke-width="2.6" stroke-linejoin="round">' +
+    '<path d="M21 5 h6 v5 c4.5 1.8 7 5.4 7 9.6 0 2.8-1.1 5.2-3 6.9 3.4 1.9 5.6 5.4 5.6 9.5 0 6-5.6 9-12.6 9 S11.4 42 11.4 36 c0-4.1 2.2-7.6 5.6-9.5-1.9-1.7-3-4.1-3-6.9 0-4.2 2.5-7.8 7-9.6 Z" fill="' + c + '" fill-opacity="0.16"/>' +
+    '<path d="M17 34 c2.5 2 11.5 2 14 0" stroke-width="1.8" opacity="0.75"/>' +
+    '<circle cx="24" cy="20" r="2.2" fill="' + c + '" stroke="none"/></svg>';
+  if (suit === 4) return open + ' fill="none" stroke="' + c + '" stroke-width="2.4" stroke-linecap="round">' +
+    '<path d="M8 14 C16 9 32 9 40 14 L42 32 C34 37 14 37 6 32 Z" fill="' + c + '" fill-opacity="0.15" stroke-linejoin="round"/>' +
+    [17,21.5,26,30.5].map(function (y) {
+      return '<path d="M9 ' + (y - 3) + ' C18 ' + (y - 5.5) + ' 30 ' + (y - 5.5) + ' 39 ' + (y - 3) + '" stroke-width="1.3" opacity="0.8"/>';
+    }).join("") +
+    '<circle cx="15" cy="29" r="1.7" fill="' + c + '" stroke="none"/><circle cx="33" cy="29" r="1.7" fill="' + c + '" stroke="none"/></svg>';
+  return open + ' fill="none" stroke="' + c + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M24 4.5c6.2 0 11.5 4.7 11.5 10.8 0 5.2-4.2 9.4-9.8 9.9L27.2 42a3.2 3.2 0 0 1-6.4 0l-1.6-16.8C13.6 24.7 10.5 20.5 10.5 15.3 10.5 9.2 16.3 4.5 24 4.5Z" fill="' + c + '" fill-opacity="0.18"/>' +
+    '<path d="M24 10.5a5.2 5.2 0 1 1-5.2 5.2" stroke-width="2.2"/>' +
+    '<circle cx="24" cy="15.7" r="1.7" fill="#c33b2e" stroke="none"/></svg>';
+}
+function portrait(who, size) {
+  var color = CHARS[who].color, inner = "";
+  if (who === "shen") inner = '<g fill="' + color + '"><circle cx="40" cy="30" r="10" fill="#f0dcc0"/>' +
+    '<path d="M30 29 C29 19 35 15 40 15 C45 15 51 19 50 29 C47 23 33 23 30 29Z" fill="#26292e"/>' +
+    '<path d="M40 16 c-2-6 3-10 7-9-1 4-3 7-7 9Z" fill="#26292e"/>' +
+    '<circle cx="36.5" cy="31" r="1.3" fill="#26292e"/><circle cx="43.5" cy="31" r="1.3" fill="#26292e"/>' +
+    '<path d="M18 74 C20 54 30 46 40 46 C50 46 60 54 62 74 Z"/>' +
+    '<path d="M58 44 L72 20 l3 2 L63 48 Z" opacity="0.85"/>' +
+    '<path d="M34 46 L40 58 L46 46 L43 44 L40 50 L37 44 Z" fill="#f3ead3"/></g>';
+  else if (who === "su") inner = '<g fill="' + color + '"><circle cx="40" cy="29" r="9.5"/>' +
+    '<path d="M29 30 C27 16 36 10 40 10 C44 10 53 16 51 30 C55 44 53 56 50 62 L30 62 C27 56 25 44 29 30Z" opacity="0.92"/>' +
+    '<circle cx="40" cy="29" r="8.6" fill="#f0dcc0"/>' +
+    '<path d="M31.5 28 C32 21 36 18.5 40 18.5 C44 18.5 48 21 48.5 28 C45 23.5 35 23.5 31.5 28Z" fill="#26292e"/>' +
+    '<circle cx="37" cy="30" r="1.2" fill="#26292e"/><circle cx="43" cy="30" r="1.2" fill="#26292e"/>' +
+    '<path d="M37.5 34.5 C39 35.8 41 35.8 42.5 34.5" fill="none" stroke="#c33b2e" stroke-width="1.4" stroke-linecap="round"/>' +
+    '<circle cx="52" cy="17" r="3" fill="#c33b2e"/>' +
+    '<path d="M52 17 l7-5 M52 17 l8 1" stroke="#c9a24b" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M16 74 C19 56 29 48 40 48 C51 48 61 56 64 74 Z"/>' +
+    '<path d="M14 66 C26 60 54 60 66 66 L64 72 C52 67 28 67 16 72Z" fill="#8a5a2b"/></g>';
+  else if (who === "jiu") inner = '<g fill="' + color + '"><circle cx="40" cy="31" r="10" fill="#e8c39a"/>' +
+    '<circle cx="36.5" cy="30" r="1.3" fill="#26292e"/><circle cx="43.5" cy="30" r="1.3" fill="#26292e"/>' +
+    '<path d="M24 24 C30 12 50 12 56 24 L60 27 C48 22 32 22 20 27Z" fill="#5b4632"/>' +
+    '<path d="M31 38 C33 50 47 50 49 38 C46 44 34 44 31 38Z" fill="#d8d2c4"/>' +
+    '<path d="M17 74 C20 55 30 47 40 47 C50 47 60 55 63 74 Z"/>' +
+    '<path d="M60 52 c5 0 8 4 8 8 c0 5-4 8-8 8 c-4 0-7-3-7-8 c0-4 3-8 7-8Z" fill="#7b4b94"/>' +
+    '<rect x="57.5" y="46" width="5" height="7" rx="1.5" fill="#7b4b94"/></g>';
+  else if (who === "liu") inner = '<g fill="' + color + '"><circle cx="40" cy="30" r="9.5" fill="#f0dcc0"/>' +
+    '<circle cx="36.8" cy="31" r="1.25" fill="#26292e"/><circle cx="43.2" cy="31" r="1.25" fill="#26292e"/>' +
+    '<path d="M37.5 35.5 C39 36.6 41 36.6 42.5 35.5" fill="none" stroke="#c33b2e" stroke-width="1.3" stroke-linecap="round"/>' +
+    '<path d="M40 15 c6 0 9 4 9 8 l-18 0 c0-4 3-8 9-8Z" fill="#26292e"/>' +
+    '<rect x="36" y="8" width="8" height="8" rx="2" fill="#26292e"/>' +
+    '<path d="M18 74 C20 54 30 46 40 46 C50 46 60 54 62 74 Z"/>' +
+    '<path d="M28 52 h24 l-3 10 h-18Z" fill="#c9a24b" opacity="0.9"/>' +
+    '<path d="M60 40 L70 62 l-4 2 L55 44Z" fill="#3a3f44"/></g>';
+  else inner = '<g><path d="M16 74 C18 52 28 42 40 42 C52 42 62 52 64 74 Z" fill="' + color + '"/>' +
+    '<circle cx="40" cy="30" r="10.5" fill="#f0dcc0"/>' +
+    '<path d="M21 25 Q40 11 59 25 L54.5 28.5 Q40 19.5 25.5 28.5 Z" fill="#c9a24b"/>' +
+    '<circle cx="40" cy="16.5" r="3" fill="#c33b2e"/>' +
+    '<path d="M32.5 31.5 q2.5-2.6 5 0 M42.5 31.5 q2.5-2.6 5 0" fill="none" stroke="#26292e" stroke-width="1.7" stroke-linecap="round"/>' +
+    '<path d="M35 36.5 Q40 40.5 45 36.5" fill="none" stroke="#c33b2e" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<circle cx="31" cy="35" r="2.2" fill="#e8a0a0" opacity="0.65"/><circle cx="49" cy="35" r="2.2" fill="#e8a0a0" opacity="0.65"/>' +
+    '<path d="M57 54 L71 35 A21 21 0 0 1 75 52 Z" fill="#f3ead3" stroke="#c9a24b" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<path d="M57 54 L66 40 M57 54 L71.5 45" stroke="#c9a24b" stroke-width="1.2"/></g>';
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 80 80" role="img" aria-label="' + CHARS[who].name +
+    '" style="flex:none;border-radius:50%;background:radial-gradient(circle at 50% 32%,#f3ead3 0%,#e2d3ac 62%,#cbb887 100%)">' +
+    '<circle cx="40" cy="40" r="38" fill="none" stroke="#c9a24b" stroke-width="2"/>' + inner + '</svg>';
+}
+var PETALS = [];
+for (var pi = 0; pi < 16; pi++) PETALS.push({
+  left: ((pi * 61) % 100) + "%", size: 7 + ((pi * 37) % 9),
+  delay: (-((pi * 2.7) % 14)) + "s", dur: (11 + ((pi * 13) % 9)) + "s"
+});
+function backdrop(petals) {
+  var h = '<div class="backdrop" aria-hidden="true"><div class="sky"></div><div class="moon"></div>' +
+    '<svg class="mountains" viewBox="0 0 800 340" preserveAspectRatio="none">' +
+    '<path d="M0 210 L110 110 L210 180 L330 70 L450 170 L560 90 L680 180 L800 120 L800 340 L0 340Z" fill="#123a3a" opacity="0.55"/>' +
+    '<path d="M0 270 L140 170 L260 240 L400 140 L540 235 L660 165 L800 240 L800 340 L0 340Z" fill="#0d2c28" opacity="0.8"/>' +
+    '<path d="M0 320 L180 250 L360 305 L540 245 L800 310 L800 340 L0 340Z" fill="#081f1a"/>' +
+    '<path d="M318 84 l12-16 12 16-7 0 0 12-10 0 0-12Z" fill="#081f1a" opacity="0.9"/></svg>' +
+    '<div class="shade"></div>';
+  if (petals) h += PETALS.map(function (p) {
+    return '<span class="petal" style="left:' + p.left + ';width:' + p.size + 'px;height:' + (p.size * 0.82) +
+      'px;animation-delay:' + p.delay + ';animation-duration:' + p.dur + '"></span>';
+  }).join("");
+  return h + '</div>';
+}
+function lantern(left, delay) {
+  return '<div class="lantern" style="' + (left ? "left:1rem" : "right:1rem") + ';animation-delay:' + delay +
+    '" aria-hidden="true"><div class="string"></div><div class="body brush">花</div><div class="tassel"></div></div>';
+}
+function cardHTML(card, width, opts) {
+  opts = opts || {};
+  var h = width * 1.4;
+  var style = 'width:' + width + 'px;height:' + h + 'px;';
+  if (opts.drag) style += 'transform:translate(' + opts.drag.x + 'px,' + opts.drag.y + 'px) scale(1.06);';
+  if (!card.faceUp) {
+    return '<div class="card-back' + (opts.flipped ? " anim-flip" : "") + '" style="' + style + '">' +
+      '<span class="brush" style="color:#e8c96a;font-size:' + (width * 0.34) + 'px;writing-mode:vertical-rl;letter-spacing:2px">花牌</span>' +
+      '<span style="position:absolute;inset:3px;border-radius:50%;border:1px solid rgba(201,162,75,.6)"></span></div>';
+  }
+  var suit = SUITS[card.suit];
+  var small = width < 46;
+  var rankSize = Math.round(Math.min(19, Math.max(12, width * 0.3)));
+  var digitSize = Math.round(Math.min(12, Math.max(7, width * 0.16)));
+  var cornerIcon = Math.round(Math.min(19, Math.max(11, width * 0.26)));
+  var cls = "playing-card" + (opts.selected ? " card-selected" : "") + (opts.hinted ? " card-hint" : "") +
+    (opts.eliminating ? " card-eliminating" : "") + (opts.flipped ? " anim-flip" : "") + (opts.dealt ? " anim-deal" : "");
+  var html = '<div class="' + cls + '" style="' + style + '">' +
+    '<div class="card-corner" style="color:' + suit.color + '">' +
+    '<span style="font-weight:900;font-size:' + rankSize + 'px">' + RANK_CN[card.rank] + '</span>' +
+    '<span style="font-size:' + digitSize + 'px;opacity:.75">' + card.rank + '</span>' +
+    suitIcon(card.suit, cornerIcon) + '</div>' +
+    '<div class="card-center" style="padding-top:' + (h * 0.16) + 'px">' + suitIcon(card.suit, Math.round(width * 0.62)) + '</div>' +
+    '<span class="card-seal" style="width:' + (small ? 13 : 16) + 'px;height:' + (small ? 13 : 16) +
+    'px;font-size:' + (small ? 9 : 11) + 'px">' + (card.suit === 5 ? "意" : suit.name) + '</span>';
+  if (card.special === "locked") {
+    html += '<div class="card-overlay" style="background:rgba(195,59,46,.14)">' +
+      '<svg style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">' +
+      '<line x1="0" y1="18%" x2="100%" y2="82%" stroke="#c33b2e" stroke-width="3.2" stroke-dasharray="6 3.5"/>' +
+      '<line x1="100%" y1="18%" x2="0" y2="82%" stroke="#c33b2e" stroke-width="3.2" stroke-dasharray="6 3.5"/></svg>' +
+      '<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;' +
+      'justify-content:center;width:22px;height:22px;border-radius:50%;background:#c33b2e;color:#ffe9a8">' +
+      icon("link", 13) + '</span></div>';
+  }
+  if (card.special === "ice") {
+    html += '<div class="card-overlay" style="background:linear-gradient(150deg,rgba(170,220,245,.55),rgba(120,180,225,.35) 55%,rgba(200,235,255,.6));' +
+      'box-shadow:inset 0 0 0 2px rgba(220,245,255,.8)">' +
+      '<span style="position:absolute;right:2px;top:2px;color:#2e6f9e">' + icon("snow", 15) + '</span>' +
+      '<svg style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">' +
+      '<path d="M6 30 L20 44 L14 58 M34 12 L28 30 L40 44" stroke="rgba(255,255,255,.85)" stroke-width="1.3" fill="none"/></svg></div>';
+  }
+  if (card.special === "wild") html += '<span class="card-wild-tag">万能</span>';
+  return html + '</div>';
+}
+
+/* ---------------- 状态与本机存档 ---------------- */
+var SAVE_KEY = "qingmingpaiju_save_v1";
+var ITEM_DEFS = [
+  { key: "sword", name: "剑气符", desc: "消除任意一张明牌", icon: "sword" },
+  { key: "see", name: "透视符", desc: "翻开任意一张暗牌", icon: "eye" },
+  { key: "shuffle", name: "洗牌符", desc: "重洗所有明牌位置", icon: "shuffle" },
+  { key: "wine", name: "添步酒", desc: "步数 +5", icon: "wine" }
+];
+var storageOK = true;
+try {
+  localStorage.setItem("__qm_test__", "1");
+  localStorage.removeItem("__qm_test__");
+} catch (e) { storageOK = false; }
+
+function normalizeProgress(p) {
+  var d = defaultProgress();
+  if (!p || typeof p !== "object") return d;
+  var out = Object.assign({}, d, p);
+  out.stars = d.stars.map(function (_, i) { return (p.stars && p.stars[i]) || 0; });
+  out.bestScores = d.bestScores.map(function (_, i) { return (p.bestScores && p.bestScores[i]) || 0; });
+  out.items = Object.assign({}, d.items, p.items || {});
+  out.achievements = Array.isArray(p.achievements) ? p.achievements : [];
+  out.dailyBest = (p.dailyBest && typeof p.dailyBest === "object") ? p.dailyBest : {};
+  out.unlocked = Math.min(12, Math.max(1, p.unlocked || 1));
+  return out;
+}
+function loadSave() {
+  var save = { progress: defaultProgress(), session: null };
+  if (!storageOK) return save;
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      save.progress = normalizeProgress(parsed.progress);
+      save.session = parsed.session || null;
+      return save;
+    }
+    var legacy = localStorage.getItem("qingming-progress");
+    if (legacy) save.progress = normalizeProgress(JSON.parse(legacy));
+  } catch (e) { /* 存档损坏则从头开始，游戏照常可玩 */ }
+  return save;
+}
+var loaded = loadSave();
+var progress = loaded.progress;
+var savedSession = loaded.session;
+audioMuted = !!progress.muted;
+
+var curScreen = "home";
+var game = null;
+var sel = null, hint = null, itemMode = null;
+var busy = false;
+var eliminating = {}, flippedIds = {}, dealtIds = {};
+var bursts = [], floatWords = [], toastMsg = "", shakeCol = null;
+var screenShake = false, grandFlash = false, comboShown = 0;
+var story = null, showResult = false, achToast = null;
+var drag = null, resetArmed = false;
+var undoStack = [];
+var toastTimer = 0, achTimer = 0, fxId = 1;
+var lastTap = { col: -1, index: -1, t: 0 };
+var pointerStart = null;
+var boardSize = { w: Math.min(window.innerWidth, 560), h: Math.max(320, window.innerHeight - 240) };
+
+function clone(v) { return JSON.parse(JSON.stringify(v)); }
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function todayStr() {
+  var t = new Date();
+  return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+}
+function sessionSnapshot() {
+  if (!game || game.status !== "playing") return null;
+  return { levelId: game.level.id, mode: game.mode, dateStr: game.dateStr, seed: game.seed,
+    cols: game.cols, stock: game.stock, dealsLeft: game.dealsLeft, movesLeft: game.movesLeft,
+    score: game.score, collected: game.collected, totalCollected: game.totalCollected,
+    elimCount: game.elimCount, maxChain: game.maxChain, usedItem: game.usedItem };
+}
+function saveAll() {
+  if (!storageOK) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ progress: progress, session: sessionSnapshot() }));
+  } catch (e) { storageOK = false; }
+}
+function setProgress(p) {
+  progress = p;
+  audioMuted = !!progress.muted;
+  saveAll();
+}
+window.addEventListener("beforeunload", saveAll);
+document.addEventListener("visibilitychange", function () { if (document.hidden) saveAll(); });
+
+function showToast(msg, ms) {
+  toastMsg = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastMsg = ""; render(); }, ms || 2400);
+  render();
+}
+function clearTransient() {
+  clearTimeout(toastTimer); clearTimeout(achTimer);
+  toastMsg = ""; achToast = null; floatWords = []; bursts = [];
+}
+function goScreen(s) { clearTransient(); curScreen = s; render(); window.scrollTo(0, 0); }
+function unlockAch(id) {
+  if (progress.achievements.indexOf(id) >= 0) return;
+  var p = clone(progress);
+  p.achievements.push(id);
+  setProgress(p);
+  var def = ACHIEVEMENTS.filter(function (a) { return a.id === id; })[0];
+  if (def) {
+    achToast = "成就解锁 · " + def.name;
+    clearTimeout(achTimer);
+    achTimer = setTimeout(function () { achToast = null; render(); }, 2800);
+  }
+}
+function addFloat(text, xPct, sub, big) {
+  var id = fxId++;
+  floatWords = floatWords.slice(-3).concat([{ id: id, text: text, sub: sub, xPct: xPct, big: big }]);
+  setTimeout(function () {
+    floatWords = floatWords.filter(function (f) { return f.id !== id; });
+    if (curScreen === "game") render();
+  }, 1300);
+}
+
+/* ---------------- 开局 / 恢复 ---------------- */
+function startGame(level, mode, withStory) {
+  var dateStr = todayStr();
+  var seed = mode === "daily" ? hashSeed("daily-board-" + dateStr)
+    : level.id * 100003 + Math.floor(Math.random() * 900000);
+  var board = generateBoard(level, seed);
+  game = { level: level, mode: mode, dateStr: dateStr, seed: seed,
+    cols: board.cols, stock: board.stock, dealsLeft: level.deals,
+    movesLeft: level.moves, score: 0, collected: {}, totalCollected: 0, elimCount: 0,
+    maxChain: 0, usedItem: false, status: "playing" };
+  undoStack = [];
+  clearTransient();
+  sel = null; hint = null; itemMode = null;
+  eliminating = {}; showResult = false; comboShown = 0; story = null;
+  curScreen = "game";
+  saveAll();
+  render(); window.scrollTo(0, 0);
+  if (withStory !== false && mode === "level" && level.intro.length > 0) {
+    story = { lines: level.intro, title: "第" + level.id + "关 · " + level.place, idx: 0,
+      onDone: function () { story = null; render(); if (level.tip) showToast(level.tip, 3600); } };
+    render();
+  } else if (level.tip) showToast(level.tip, 3600);
+}
+function resumeSession() {
+  var s = savedSession;
+  if (!s) return;
+  var level = s.mode === "daily" ? dailyLevel(s.dateStr) : LEVELS[s.levelId - 1];
+  if (!level || !Array.isArray(s.cols)) { savedSession = null; saveAll(); return; }
+  var maxId = 0;
+  s.cols.concat(s.stock || []).forEach(function (col) {
+    col.forEach(function (c) { if (c.id > maxId) maxId = c.id; });
+  });
+  nextId = Math.max(nextId, maxId + 1);
+  game = { level: level, mode: s.mode, dateStr: s.dateStr, seed: s.seed,
+    cols: s.cols, stock: s.stock || [], dealsLeft: s.dealsLeft, movesLeft: s.movesLeft,
+    score: s.score, collected: s.collected || {}, totalCollected: s.totalCollected || 0,
+    elimCount: s.elimCount || 0, maxChain: s.maxChain || 0, usedItem: !!s.usedItem, status: "playing" };
+  undoStack = [];
+  clearTransient();
+  sel = null; hint = null; itemMode = null; story = null; showResult = false; comboShown = 0;
+  curScreen = "game";
+  render(); window.scrollTo(0, 0);
+  showToast("已恢复上次牌局，接着打", 2400);
+}
+function pushHistory() {
+  if (!game) return;
+  undoStack.push({ cols: clone(game.cols), stock: clone(game.stock), dealsLeft: game.dealsLeft,
+    movesLeft: game.movesLeft, score: game.score, collected: Object.assign({}, game.collected),
+    totalCollected: game.totalCollected, elimCount: game.elimCount, items: Object.assign({}, progress.items) });
+  if (undoStack.length > 40) undoStack.shift();
+}
+
+/* ---------------- 胜负与消除结算 ---------------- */
+function handleWin(g) {
+  var stars = starsFor(g.movesLeft, g.level.moves, g.score);
+  var p = clone(progress);
+  var rewards = [];
+  if (g.mode === "level") {
+    var idx = g.level.id - 1;
+    p.stars[idx] = Math.max(p.stars[idx] || 0, stars);
+    p.bestScores[idx] = Math.max(p.bestScores[idx] || 0, g.score);
+    p.unlocked = Math.min(12, Math.max(p.unlocked, g.level.id + 1));
+    var cycle = ["sword", "see", "shuffle", "wine"];
+    var reward = cycle[(g.level.id - 1) % 4];
+    p.items[reward] += 1;
+    rewards.push(ITEM_DEFS.filter(function (d) { return d.key === reward; })[0].name + " +1");
+    if (stars === 3) { p.items.wine += 1; rewards.push("添步酒 +1（三星奖励）"); }
+  } else {
+    var prev = p.dailyBest[g.dateStr] || 0;
+    if (g.score > prev) p.dailyBest[g.dateStr] = g.score;
+    if (prev === 0) { p.items.sword += 1; rewards.push("剑气符 +1"); }
+  }
+  p.totalWins += 1;
+  setProgress(p);
+  sfx.win();
+  vibrate([60, 60, 60, 60, 160]);
+  unlockAch("first_win");
+  if (!g.usedItem) unlockAch("no_item");
+  if (g.mode === "daily") unlockAch("daily");
+  if (g.mode === "level" && g.level.id >= 6) unlockAch("chapter2");
+  if (g.mode === "level" && g.level.id >= 12) unlockAch("all_clear");
+  if (p.stars.filter(function (s) { return s === 3; }).length >= 5) unlockAch("three_star5");
+  if (rewards.length) showToast("通关奖励：" + rewards.join("，"), 3400);
+  if (g.mode === "level" && g.level.outro.length > 0) {
+    setTimeout(function () {
+      story = { lines: g.level.outro, title: g.level.place + " · 尾声", idx: 0,
+        onDone: function () { story = null; showResult = true; render(); } };
+      render();
+    }, 650);
+  } else {
+    setTimeout(function () { showResult = true; render(); }, 650);
+  }
+}
+async function commitAndResolve(next) {
+  busy = true;
+  sel = null; hint = null;
+  var cur = Object.assign({}, next, { cols: clone(next.cols) });
+  cur.cols.forEach(function (col) { col.forEach(function (c) { c.thawed = false; }); });
+  game = cur;
+  render();
+  var goalSuits = cur.level.goals.map(function (x) { return x.suit; });
+  var combo = 0, chainRemoved = 0, grandTriggered = false;
+  for (;;) {
+    var found = null;
+    for (var i = 0; i < cur.cols.length; i++) {
+      var m = findMatch(cur.cols[i], goalSuits);
+      if (m) { found = { colIdx: i, match: m }; break; }
+    }
+    if (!found) break;
+    combo += 1;
+    var colIdx = found.colIdx, match = found.match;
+    var xPct = ((colIdx + 0.5) / cur.cols.length) * 100;
+    eliminating = {};
+    match.cards.forEach(function (c) { eliminating[c.id] = true; });
+    var burstId = fxId++;
+    bursts.push({ id: burstId, xPct: xPct, yPct: 30 + Math.random() * 25, suit: match.suit });
+    setTimeout(function () {
+      bursts = bursts.filter(function (x) { return x.id !== burstId; });
+      if (curScreen === "game") render();
+    }, 900);
+    if (match.grand) {
+      addFloat("山河大阵", 50, "九→一同花顺子", true);
+      grandFlash = true;
+      setTimeout(function () { grandFlash = false; if (curScreen === "game") render(); }, 1500);
+      sfx.grand();
+      unlockAch("grand");
+    } else {
+      addFloat(SUITS[match.suit].move, xPct, combo > 1 ? "江湖连击 ×" + combo : null, combo >= 3);
+      sfx.eliminate(match.suit, combo);
+    }
+    if (combo >= 2) {
+      comboShown = combo;
+      screenShake = true;
+      setTimeout(function () { screenShake = false; if (curScreen === "game") render(); }, 320);
+      vibrate([30, 40, 30]);
+    } else vibrate(25);
+    unlockAch("triple_first");
+    if (combo >= 3) unlockAch("chain3");
+    if (match.cards.some(function (c) { return c.suit === 5; })) unlockAch("wild_use");
+    render();
+    await sleep(520);
+    var cols = clone(cur.cols);
+    var groupIds = {};
+    match.cards.forEach(function (c) { groupIds[c.id] = true; });
+    var removed = 0, thawedAny = false;
+    cols[colIdx] = cols[colIdx].filter(function (c) {
+      if (!groupIds[c.id]) return true;
+      if (c.special === "ice") { c.special = "none"; c.thawed = true; thawedAny = true; return true; }
+      removed += 1;
+      return false;
+    });
+    if (thawedAny) showToast("冰封碎裂！下一回合即可消除", 1800);
+    var unlockedAny = false;
+    [colIdx - 1, colIdx + 1].forEach(function (ai) {
+      var adj = cols[ai];
+      if (!adj) return;
+      adj.forEach(function (c) {
+        if (c.special === "locked" && c.suit === match.suit) { c.special = "none"; unlockedAny = true; }
+      });
+    });
+    if (unlockedAny) showToast("花绳松开啦！", 1800);
+    flippedIds = {};
+    cols.forEach(function (col) {
+      var top = col[col.length - 1];
+      if (top && !top.faceUp) { top.faceUp = true; flippedIds[top.id] = true; }
+    });
+    if (Object.keys(flippedIds).length) sfx.flip();
+    var collected = Object.assign({}, cur.collected);
+    collected[match.suit] = (collected[match.suit] || 0) + removed;
+    var score = cur.score + removed * 30 * combo + Math.max(0, match.cards.length - 3) * 50 * combo;
+    if (match.grand) score += 1000;
+    chainRemoved += removed;
+    if (chainRemoved >= 9 && !grandTriggered && !match.grand) {
+      grandTriggered = true;
+      score += 800;
+      addFloat("山河大阵", 50, "连锁消除 " + chainRemoved + " 张 · +800", true);
+      grandFlash = true;
+      setTimeout(function () { grandFlash = false; if (curScreen === "game") render(); }, 1500);
+      sfx.grand();
+      vibrate([50, 50, 120]);
+      unlockAch("grand");
+    }
+    cur = Object.assign({}, cur, { cols: cols, collected: collected, score: score,
+      totalCollected: cur.totalCollected + removed, elimCount: cur.elimCount + 1,
+      maxChain: Math.max(cur.maxChain, combo) });
+    if (cur.elimCount >= 10) unlockAch("ten_elim");
+    game = cur;
+    eliminating = {};
+    render();
+    await sleep(300);
+    flippedIds = {};
+  }
+  setTimeout(function () { comboShown = 0; if (curScreen === "game") render(); }, 900);
+  var goalsMet = cur.level.goals.every(function (g) { return (cur.collected[g.suit] || 0) >= g.count; });
+  busy = false;
+  if (goalsMet && cur.status === "playing") {
+    cur = Object.assign({}, cur, { status: "won" });
+    game = cur;
+    saveAll();
+    render();
+    handleWin(cur);
+  } else if (cur.movesLeft <= 0 && cur.status === "playing") {
+    cur = Object.assign({}, cur, { status: "lost" });
+    game = cur;
+    saveAll();
+    render();
+    sfx.lose();
+    vibrate(120);
+    setTimeout(function () { showResult = true; render(); }, 500);
+  } else {
+    game = cur;
+    saveAll();
+    render();
+    if (cur.status === "playing" && legalMoves(cur.cols).length === 0) {
+      showToast(cur.dealsLeft > 0 ? "无路可走——点牌堆发牌破局！" : "无路可走——试试道具或撤销", 3000);
+    }
+  }
+}
+
+/* ---------------- 玩家动作 ---------------- */
+function invalid(col, msg) {
+  shakeCol = col;
+  setTimeout(function () { shakeCol = null; if (curScreen === "game") render(); }, 340);
+  sfx.invalid();
+  vibrate(45);
+  showToast(msg, 2000);
+  render();
+}
+function doMove(from, index, to) {
+  var g = game;
+  if (!g || busy || g.status !== "playing") return;
+  var col = g.cols[from];
+  if (!movableFrom(col, index)) { invalid(from, "这串牌不能整串移动"); return; }
+  if (!canDrop(col[index].rank, g.cols[to])) {
+    invalid(to, "只能叠到点数大一点的牌上（" + RANK_CN[col[index].rank] + " → " + (RANK_CN[col[index].rank + 1] || "") + "）");
+    return;
+  }
+  pushHistory();
+  var cols = clone(g.cols);
+  var stack = cols[from].splice(index);
+  cols[to] = cols[to].concat(stack);
+  var top = cols[from][cols[from].length - 1];
+  if (top && !top.faceUp) {
+    top.faceUp = true;
+    flippedIds = {}; flippedIds[top.id] = true;
+    sfx.flip();
+  }
+  sfx.move();
+  commitAndResolve(Object.assign({}, g, { cols: cols, movesLeft: g.movesLeft - 1 }));
+}
+function scoreMove(g, m, goalSuits) {
+  var cols = clone(g.cols);
+  var stack = cols[m.from].splice(m.index);
+  cols[m.to] = cols[m.to].concat(stack);
+  var s = 0;
+  if (findMatch(cols[m.to], goalSuits)) s += 100;
+  var destTop = g.cols[m.to][g.cols[m.to].length - 1];
+  if (destTop && destTop.suit === stack[0].suit) s += 30;
+  if (g.cols[m.to].length > 0) s += 10;
+  var srcTop = cols[m.from][cols[m.from].length - 1];
+  if (srcTop && !srcTop.faceUp) s += 15;
+  return s;
+}
+function autoMove(from, index) {
+  var g = game;
+  if (!g) return;
+  var goalSuits = g.level.goals.map(function (x) { return x.suit; });
+  var candidates = legalMoves(g.cols).filter(function (m) { return m.from === from && m.index === index; });
+  if (candidates.length === 0) { invalid(from, "这串牌暂时无处可去，试试发牌或道具"); return; }
+  candidates.sort(function (a, b) { return scoreMove(g, b, goalSuits) - scoreMove(g, a, goalSuits); });
+  doMove(candidates[0].from, candidates[0].index, candidates[0].to);
+}
+function consumeItem(key) {
+  var p = clone(progress);
+  p.items[key] = Math.max(0, p.items[key] - 1);
+  setProgress(p);
+}
+function tapCard(colIdx, idx) {
+  var g = game;
+  if (!g || busy || g.status !== "playing" || story) return;
+  var col = g.cols[colIdx];
+  var card = col[idx];
+  if (!card) return;
+  if (itemMode === "sword") {
+    if (!card.faceUp) { invalid(colIdx, "剑气符只能消除明牌"); return; }
+    pushHistory();
+    consumeItem("sword");
+    var cols1 = clone(g.cols);
+    cols1[colIdx].splice(idx, 1);
+    var top1 = cols1[colIdx][cols1[colIdx].length - 1];
+    if (top1 && !top1.faceUp) top1.faceUp = true;
+    var collected = Object.assign({}, g.collected);
+    var suitKey = card.suit;
+    if (card.suit === 5) {
+      var unmet = g.level.goals.filter(function (x) { return (collected[x.suit] || 0) < x.count; })[0];
+      suitKey = unmet ? unmet.suit : 0;
+    }
+    collected[suitKey] = (collected[suitKey] || 0) + 1;
+    itemMode = null;
+    sfx.item();
+    vibrate(35);
+    addFloat("剑气纵横", ((colIdx + 0.5) / g.cols.length) * 100);
+    commitAndResolve(Object.assign({}, g, { cols: cols1, collected: collected,
+      totalCollected: g.totalCollected + 1, score: g.score + 20, usedItem: true }));
+    return;
+  }
+  if (itemMode === "see") {
+    if (card.faceUp) { invalid(colIdx, "这张已经是明牌了"); return; }
+    pushHistory();
+    consumeItem("see");
+    var cols2 = clone(g.cols);
+    cols2[colIdx][idx].faceUp = true;
+    flippedIds = {}; flippedIds[card.id] = true;
+    itemMode = null;
+    sfx.item();
+    showToast("透视：" + SUITS[card.suit].name + RANK_CN[card.rank], 2000);
+    commitAndResolve(Object.assign({}, g, { cols: cols2, usedItem: true }));
+    return;
+  }
+  var now = Date.now();
+  if (lastTap.col === colIdx && lastTap.index === idx && now - lastTap.t < 380) {
+    lastTap = { col: -1, index: -1, t: 0 };
+    if (movableFrom(col, idx)) { autoMove(colIdx, idx); return; }
+  }
+  lastTap = { col: colIdx, index: idx, t: now };
+  if (sel && sel.col !== colIdx) { doMove(sel.col, sel.index, colIdx); return; }
+  if (sel && sel.col === colIdx && sel.index === idx) { sel = null; render(); return; }
+  if (movableFrom(col, idx)) {
+    sel = { col: colIdx, index: idx };
+    sfx.select();
+    render();
+    return;
+  }
+  if (!card.faceUp) invalid(colIdx, "暗牌不能移动，先消除或移开上面的牌");
+  else if (card.special === "locked") invalid(colIdx, "花绳牌：在相邻列消除同花色来震松它");
+  else if (card.special === "ice") invalid(colIdx, "冰封牌：凑成消除先碎冰");
+  else invalid(colIdx, "这串牌点数不连续，试试只选最上面一张");
+}
+function tapEmptyCol(colIdx) {
+  var g = game;
+  if (!g || busy || g.status !== "playing") return;
+  if (sel) doMove(sel.col, sel.index, colIdx);
+  else showToast("空列可以放任意一串牌", 1600);
+}
+function deal() {
+  var g = game;
+  if (!g || busy || g.status !== "playing" || story) return;
+  if (g.dealsLeft <= 0 || g.stock.length === 0) { invalid(0, "牌堆已空"); return; }
+  pushHistory();
+  var rng = mulberry32(g.seed + (g.level.deals - g.dealsLeft) * 131 + g.movesLeft * 17);
+  var row = g.stock[0];
+  var cols = clone(g.cols);
+  dealtIds = {};
+  cols.forEach(function (col, i) {
+    var card = tuneDealCard(clone(row[i]), col, rng);
+    dealtIds[card.id] = true;
+    col.push(card);
+  });
+  setTimeout(function () { dealtIds = {}; if (curScreen === "game") render(); }, 450);
+  sfx.deal();
+  vibrate(20);
+  commitAndResolve(Object.assign({}, g, { cols: cols, stock: g.stock.slice(1),
+    dealsLeft: g.dealsLeft - 1, movesLeft: g.movesLeft - 1 }));
+}
+function useItem(key) {
+  var g = game;
+  if (!g || busy) return;
+  if (progress.items[key] <= 0) {
+    showToast(ITEM_DEFS.filter(function (d) { return d.key === key; })[0].name + "已用完，通关可补充", 2200);
+    sfx.invalid();
+    return;
+  }
+  if (key === "sword" || key === "see") {
+    if (g.status !== "playing") return;
+    itemMode = itemMode === key ? null : key;
+    sel = null;
+    showToast(key === "sword" ? "点选一张明牌，剑气消除它" : "点选一张暗牌，透视翻开它", 2600);
+    sfx.select();
+    render();
+    return;
+  }
+  if (key === "wine") {
+    pushHistory();
+    consumeItem("wine");
+    sfx.item();
+    addFloat("添步酒 +5步", 50);
+    game = Object.assign({}, g, { movesLeft: g.movesLeft + 5, usedItem: true, status: "playing" });
+    showResult = false;
+    saveAll();
+    render();
+    return;
+  }
+  if (g.status !== "playing") return;
+  pushHistory();
+  consumeItem("shuffle");
+  var cols = clone(g.cols);
+  var slots = [], faceCards = [];
+  cols.forEach(function (col, c) {
+    col.forEach(function (card, i) {
+      if (card.faceUp) { slots.push({ c: c, i: i }); faceCards.push(card); }
+    });
+  });
+  var rng = mulberry32(Date.now() % 100000);
+  for (var i = faceCards.length - 1; i > 0; i--) {
+    var j = Math.floor(rng() * (i + 1));
+    var tmp = faceCards[i]; faceCards[i] = faceCards[j]; faceCards[j] = tmp;
+  }
+  slots.forEach(function (s, k) { cols[s.c][s.i] = faceCards[k]; });
+  sfx.deal();
+  addFloat("乾坤大挪移", 50, "明牌重洗");
+  commitAndResolve(Object.assign({}, g, { cols: cols, usedItem: true }));
+}
+function undo() {
+  var g = game;
+  if (!g || busy) return;
+  var snap = undoStack.pop();
+  if (!snap) { showToast("没有可撤销的步了", 1800); sfx.invalid(); return; }
+  var p = clone(progress);
+  p.items = Object.assign({}, snap.items);
+  setProgress(p);
+  game = Object.assign({}, g, { cols: snap.cols, stock: snap.stock, dealsLeft: snap.dealsLeft,
+    movesLeft: snap.movesLeft, score: snap.score, collected: snap.collected,
+    totalCollected: snap.totalCollected, elimCount: snap.elimCount, status: "playing" });
+  sel = null; itemMode = null; showResult = false;
+  saveAll();
+  sfx.move();
+  render();
+}
+function giveHint() {
+  var g = game;
+  if (!g || busy || g.status !== "playing") return;
+  var goalSuits = g.level.goals.map(function (x) { return x.suit; });
+  var moves = legalMoves(g.cols);
+  if (moves.length === 0) {
+    showToast(g.dealsLeft > 0 ? "无牌可移——点右下角牌堆发牌！" : "无牌可移——试试道具或撤销", 3000);
+    sfx.invalid();
+    return;
+  }
+  moves.sort(function (a, b) { return scoreMove(g, b, goalSuits) - scoreMove(g, a, goalSuits); });
+  var best = moves[0];
+  hint = best;
+  sel = { col: best.from, index: best.index };
+  var card = g.cols[best.from][best.index];
+  var destTop = g.cols[best.to][g.cols[best.to].length - 1];
+  showToast(destTop
+    ? "把「" + SUITS[card.suit].name + RANK_CN[card.rank] + "」叠到「" + SUITS[destTop.suit].name + RANK_CN[destTop.rank] + "」上"
+    : "把「" + SUITS[card.suit].name + RANK_CN[card.rank] + "」移到空列", 3200);
+  sfx.select();
+  render();
+  setTimeout(function () { hint = null; if (curScreen === "game") render(); }, 3400);
+}
+
+/* ---------------- 界面渲染 ---------------- */
+function totalStars() { return progress.stars.reduce(function (a, b) { return a + b; }, 0); }
+function continueLevel() {
+  var first = LEVELS.filter(function (l) {
+    return l.id <= progress.unlocked && (progress.stars[l.id - 1] || 0) === 0;
+  })[0];
+  return first || LEVELS[Math.min(progress.unlocked, 12) - 1];
+}
+function starRow(stars, size) {
+  return [1, 2, 3].map(function (s) {
+    return '<span style="color:' + (s <= stars ? "#e8c96a" : "#3d5a55") + ';display:inline-flex">' +
+      icon("star", size, s <= stars ? "#e8c96a" : "none") + '</span>';
+  }).join("");
+}
+function renderHome() {
+  var cl = continueLevel();
+  var today = todayStr();
+  var chars = ["shen", "su", "liu", "jiu"].map(function (who) {
+    return '<div style="display:flex;flex-direction:column;align-items:center;gap:4px">' + portrait(who, 52) +
+      '<span style="font-size:11px;color:#cfe0d4">' + CHARS[who].name + '</span></div>';
+  }).join("");
+  var items = ITEM_DEFS.map(function (d) {
+    return '<span style="display:flex;align-items:center;gap:4px;font-size:13px;color:#f3ead3" aria-label="' +
+      d.name + " " + progress.items[d.key] + '"><span style="color:#e8c96a;display:inline-flex">' +
+      icon(d.icon, 16) + '</span>×' + progress.items[d.key] + '</span>';
+  }).join("");
+  var resumeBtn = "";
+  if (savedSession && savedSession.status !== "won") {
+    var sLevel = savedSession.mode === "daily" ? "每日挑战" : "第" + savedSession.levelId + "关 · " +
+      (LEVELS[savedSession.levelId - 1] ? LEVELS[savedSession.levelId - 1].place : "");
+    resumeBtn = '<button type="button" data-act="resume" class="anim-rise" style="display:flex;align-items:center;' +
+      'justify-content:space-between;border-radius:1rem;padding:1rem 1.25rem;text-align:left;color:#f3ead3;' +
+      'border:1px solid rgba(126,226,184,.55);background:rgba(20,83,45,.55);width:100%">' +
+      '<span><span style="display:flex;align-items:center;gap:.5rem;font-size:1.125rem;font-weight:900">' +
+      icon("play", 20) + '继续上局</span>' +
+      '<span style="display:block;margin-top:2px;font-size:13px;color:#cfe0d4">' + sLevel +
+      ' · 剩 ' + savedSession.movesLeft + ' 步 · ' + savedSession.score + ' 分</span></span>' +
+      '<span style="font-size:12px;color:#7ee2b8;font-weight:700">进度已保存</span></button>';
+  }
+  return '<div class="screen">' + backdrop(true) + lantern(true, "0s") + lantern(false, "1.4s") +
+    '<main class="wrap" style="display:flex;flex-direction:column;min-height:100dvh;padding-top:3.5rem;padding-bottom:2rem">' +
+    '<div style="display:flex;align-items:flex-start;justify-content:center;gap:1.25rem">' +
+    '<div class="brush" style="writing-mode:vertical-rl;font-size:64px;letter-spacing:10px;line-height:1.05;color:#f3ead3;' +
+    'text-shadow:0 3px 0 rgba(0,0,0,.4),0 0 30px rgba(201,162,75,.35)">山河花牌</div>' +
+    '<div style="padding-top:.75rem">' +
+    '<div class="brush" style="display:inline-block;border-radius:6px;background:#c33b2e;padding:4px 8px;font-size:18px;' +
+    'color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.4);writing-mode:vertical-rl;letter-spacing:4px">花朝卷</div>' +
+    '<p style="margin-top:1rem;max-width:158px;font-size:13px;line-height:1.7;color:#cfe0d4;text-shadow:0 1px 6px rgba(0,0,0,.8)">' +
+    '《花朝卷》散作十二页，结伴游江湖，一局一局集回来。</p>' +
+    '<p style="margin-top:.5rem;font-size:13px;font-weight:700;color:#e8c96a">叠牌凑三张同花色，就消除！</p>' +
+    '</div></div>' +
+    '<div style="margin-top:1.5rem;display:flex;align-items:flex-end;justify-content:center;gap:.75rem" aria-hidden="true">' + chars + '</div>' +
+    '<div style="margin-top:1.75rem;display:flex;flex-direction:column;gap:.75rem">' + resumeBtn +
+    '<button type="button" data-act="start-continue" class="anim-rise" style="display:flex;align-items:center;' +
+    'justify-content:space-between;border-radius:1rem;padding:1rem 1.25rem;text-align:left;color:#231a05;' +
+    'background:linear-gradient(160deg,#e8c96a,#c9a24b);box-shadow:0 14px 30px rgba(0,0,0,.4);width:100%">' +
+    '<span><span style="display:flex;align-items:center;gap:.5rem;font-size:1.25rem;font-weight:900">' +
+    icon("play", 22) + '开始闯关</span>' +
+    '<span style="display:block;margin-top:2px;font-size:13px;font-weight:700;opacity:.8">第' + cl.id + '关 · ' +
+    cl.place + '（' + CHAPTERS[cl.chapter] + '）</span></span>' +
+    '<span style="display:flex;align-items:center;gap:4px;border-radius:999px;background:rgba(0,0,0,.15);' +
+    'padding:4px 10px;font-size:14px;font-weight:900">' + icon("star", 15, "currentColor") + totalStars() + '/36</span></button>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">' +
+    '<button type="button" data-act="go-map" class="menu-card"><span class="t">' + icon("map", 19) +
+    '关卡地图</span><span class="s">四章十二关 · 花朝卷轴</span></button>' +
+    '<button type="button" data-act="start-daily" class="menu-card"><span class="t">' + icon("calendar", 19) +
+    '每日挑战</span><span class="s">' + (progress.dailyBest[today]
+      ? "今日最佳 " + progress.dailyBest[today] + " 分" : "今日牌局 · 全网同局") + '</span></button>' +
+    '<button type="button" data-act="go-help" class="menu-card"><span class="t">' + icon("book", 19) +
+    '玩法说明</span><span class="s">一句话学会</span></button>' +
+    '<button type="button" data-act="go-ach" class="menu-card"><span class="t">' + icon("trophy", 19) +
+    '江湖成就</span><span class="s">已解锁 ' + progress.achievements.length + '/' + ACHIEVEMENTS.length + '</span></button>' +
+    '</div></div>' +
+    '<div style="margin-top:auto;padding-top:1.75rem">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;border-radius:1rem;' +
+    'border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.25);padding:.75rem 1rem">' +
+    '<div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">' + items + '</div>' +
+    '<button type="button" data-act="mute" aria-label="' + (progress.muted ? "取消静音" : "静音") +
+    '" class="icon-btn" style="width:36px;height:36px">' + icon(progress.muted ? "mute" : "volume", 17) + '</button></div>' +
+    '<p style="margin-top:.75rem;text-align:center;font-size:11px;color:rgba(157,184,173,.85)">' +
+    (storageOK ? "进度保存在这台设备上，退出再进来接着玩 · 通关补充道具"
+      : "当前浏览器不允许本地保存，进度只能保留到关闭页面为止") + '</p>' +
+    '</div></main></div>';
+}
+function renderMap() {
+  var sections = CHAPTERS.map(function (chapter, ci) {
+    var rows = LEVELS.filter(function (l) { return l.chapter === ci; }).map(function (level, li) {
+      var locked = level.id > progress.unlocked;
+      var stars = progress.stars[level.id - 1] || 0;
+      var left = li % 2 === 0;
+      var card = '<button type="button" ' + (locked ? "disabled" : 'data-act="start-level" data-level="' + level.id + '"') +
+        ' aria-label="第' + level.id + '关 ' + level.place + (locked ? " 未解锁" : " " + stars + "星") + '"' +
+        ' style="width:100%;border-radius:1rem;padding:.65rem .9rem;text-align:left;' +
+        (locked ? 'border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.25);color:rgba(157,184,173,.6)'
+          : 'border:1px solid rgba(201,162,75,.5);background:rgba(18,48,56,.88);color:#f3ead3;box-shadow:0 10px 22px rgba(0,0,0,.35)') + '">' +
+        '<span style="display:flex;align-items:center;justify-content:space-between;gap:.5rem">' +
+        '<span style="font-weight:900">' + level.place + '</span>' +
+        '<span style="display:flex;gap:2px" aria-hidden="true">' + starRow(stars, 13) + '</span></span>' +
+        '<span style="display:block;margin-top:2px;font-size:11px;opacity:.8">' + level.kind + ' · 收集 ' +
+        level.goals.map(function (g) { return SUITS[g.suit].name + "×" + g.count; }).join(" ") +
+        ((progress.bestScores[level.id - 1] || 0) > 0 ? " · 最佳 " + progress.bestScores[level.id - 1] : "") +
+        '</span></button>';
+      var node = '<div class="brush" style="position:relative;z-index:10;display:flex;align-items:center;' +
+        'justify-content:center;width:48px;height:48px;flex:none;border-radius:50%;font-size:18px;' +
+        'box-shadow:0 10px 20px rgba(0,0,0,.4);border:2px solid ' +
+        (locked ? '#3d5a55;background:#0e2a2c;color:rgba(157,184,173,.6)'
+          : stars > 0 ? '#e8c96a;background:#c33b2e;color:#fff'
+          : '#e8c96a;background:#14532d;color:#ffe9a8') + '">' +
+        (locked ? icon("lock", 18) : level.id) + '</div>';
+      return '<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.65rem">' +
+        '<div>' + (left ? card : "") + '</div>' + node + '<div>' + (left ? "" : card) + '</div></div>';
+    }).join("");
+    return '<section style="margin-top:1.5rem" aria-label="' + chapter + '">' +
+      '<div style="display:flex;align-items:center;gap:.75rem">' +
+      '<span class="brush" style="border-radius:4px;background:#c33b2e;padding:2px 8px;font-size:16px;color:#fff">' +
+      ["壹", "贰", "叁", "肆"][ci] + '</span>' +
+      '<h2 class="brush" style="font-size:20px;color:#ffe9a8">' + chapter + '</h2>' +
+      '<span style="height:1px;flex:1;background:linear-gradient(90deg,rgba(201,162,75,.6),transparent)"></span></div>' +
+      '<div style="position:relative;margin-top:.75rem">' +
+      '<div aria-hidden="true" style="position:absolute;top:1rem;bottom:1rem;left:50%;width:0;' +
+      'transform:translateX(-50%);border-left:2px dashed rgba(201,162,75,.4)"></div>' +
+      '<div style="display:flex;flex-direction:column;gap:.75rem">' + rows + '</div></div></section>';
+  }).join("");
+  return '<div class="screen">' + backdrop(false) +
+    '<main class="wrap" style="padding-top:.75rem">' +
+    '<div style="display:flex;align-items:center;gap:.5rem">' +
+    '<button type="button" data-act="go-home" aria-label="返回首页" class="icon-btn">' + icon("chevron", 20) + '</button>' +
+    '<h1 class="brush" style="font-size:24px;color:#f3ead3">花朝卷 · 关卡地图</h1>' +
+    '<span style="margin-left:auto;display:flex;align-items:center;gap:4px;border-radius:999px;' +
+    'background:rgba(0,0,0,.3);padding:4px 10px;font-size:14px;font-weight:900;color:#e8c96a">' +
+    icon("star", 15, "#e8c96a") + totalStars() + '/36</span></div>' + sections + '</main></div>';
+}
+function renderHelp() {
+  var suits = [0, 1, 2, 3, 4].map(function (s) {
+    return '<div style="display:flex;flex-direction:column;align-items:center;gap:4px">' +
+      '<span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:' +
+      SUITS[s].soft + '">' + suitIcon(s, 30) + '</span>' +
+      '<span style="font-size:12px;font-weight:700">' + SUITS[s].name + '</span>' +
+      '<span style="font-size:10px;color:#9db8ad">' + SUITS[s].move + '</span></div>';
+  }).join("");
+  var demo = [7, 6, 5].map(function (r, i) {
+    return cardHTML({ id: -i - 1, suit: 1, rank: r, faceUp: true, special: "none" }, 44);
+  }).join("");
+  var sections = [
+    ["叠牌（蜘蛛式）", "点选或拖拽一串点数连续递减的明牌，叠到点数大一点的牌上（不限花色），也可移到空列。双击一张牌，它会自动飞到最佳落点。移开牌串后，下面的暗牌会自动翻开。"],
+    ["消除（消消乐式）", "任一列顶部出现连续 3 张及以上同花色，立即消除并计入收集目标；消除后新顶牌再凑三连，触发「江湖连击 ×2、×3……」分数翻倍。连锁消除 9 张以上，或凑齐同花九→一顺子，触发「山河大阵」大额奖励。"],
+    ["发牌", "点右下角牌堆，每列补 1 张明牌（次数有限）。发牌也可能直接凑成消除甚至连锁，留到无路可走时破局最划算。"],
+    ["胜负与星级", "在步数内集齐目标花色即通关，剩余步数越多、分数越高，星级越高（最高三星）。步数用完未达标则失败，可喝添步酒续步或重试。"]
+  ].map(function (pair) {
+    return '<section class="panel"><h2 class="brush">' + pair[0] + '</h2><p style="margin-top:4px">' + pair[1] + '</p></section>';
+  }).join("");
+  var itemRows = ITEM_DEFS.map(function (d) {
+    return '<li style="display:flex;align-items:center;gap:.65rem"><span style="color:#e8c96a;display:inline-flex;flex:none">' +
+      icon(d.icon, 17) + '</span><span><b>' + d.name + '</b>：' + d.desc + '（现有 ×' + progress.items[d.key] + '，通关补充）</span></li>';
+  }).join("");
+  var reset = resetArmed
+    ? '<div style="display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap">' +
+      '<span style="font-size:14px;color:#ff8a75">确定清除全部进度？</span>' +
+      '<button type="button" data-act="reset-confirm" style="border-radius:999px;background:#c33b2e;padding:6px 16px;font-size:14px;font-weight:700;color:#fff">确定清除</button>' +
+      '<button type="button" data-act="reset-cancel" style="border-radius:999px;border:1px solid rgba(255,255,255,.25);padding:6px 16px;font-size:14px;color:#f3ead3">取消</button></div>'
+    : '<button type="button" data-act="reset-arm" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;' +
+      'color:rgba(157,184,173,.85);text-decoration:underline;text-underline-offset:4px">' + icon("x", 13) +
+      '清除全部进度，重新闯江湖</button>';
+  return '<div class="screen">' + backdrop(false) +
+    '<main class="wrap" style="padding-top:.75rem">' +
+    '<div style="display:flex;align-items:center;gap:.5rem">' +
+    '<button type="button" data-act="go-home" aria-label="返回首页" class="icon-btn">' + icon("chevron", 20) + '</button>' +
+    '<h1 class="brush" style="font-size:24px;color:#f3ead3">玩法说明</h1></div>' +
+    '<div style="margin-top:1.25rem;border-radius:1.5rem;border:1px solid rgba(201,162,75,.55);background:rgba(0,0,0,.35);padding:1.25rem;text-align:center">' +
+    '<p class="brush" style="font-size:26px;line-height:1.4;color:#ffe9a8">叠牌凑三张同花色，就消除！</p>' +
+    '<div style="margin-top:.75rem;display:flex;align-items:flex-end;justify-content:center;gap:6px" aria-hidden="true">' +
+    demo + '<span class="brush" style="padding-bottom:.75rem;font-size:24px;color:#7ee2b8">消！</span></div></div>' +
+    '<div style="margin-top:1rem;display:flex;flex-direction:column;gap:.75rem;font-size:14px;line-height:1.75;color:#e6dcc0">' +
+    sections +
+    '<section class="panel"><h2 class="brush">五种花色 · 招式名</h2>' +
+    '<div style="margin-top:.5rem;display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;text-align:center">' + suits + '</div></section>' +
+    '<section class="panel"><h2 class="brush">道具</h2><ul style="margin-top:6px;display:flex;flex-direction:column;gap:6px;list-style:none">' +
+    itemRows +
+    '<li style="display:flex;align-items:center;gap:.65rem"><span style="color:#e8c96a;display:inline-flex;flex:none">' +
+    icon("undo", 17) + '</span><span><b>撤销 / 提示</b>：走错可退回一步；提示会高亮当前最佳一步。</span></li></ul></section>' +
+    '<section class="panel"><h2 class="brush">特殊牌</h2><ul style="margin-top:6px;display:flex;flex-direction:column;gap:6px;list-style:none">' +
+    '<li style="display:flex;align-items:center;gap:.65rem"><span style="color:#e8c96a;display:inline-flex;flex:none">' + icon("link", 17) +
+    '</span><span><b>花绳牌</b>（第4关起）：被花绳系住不能移动，在相邻列消除同花色即可震松绳结。</span></li>' +
+    '<li style="display:flex;align-items:center;gap:.65rem"><span style="color:#a8d8f0;display:inline-flex;flex:none">' + icon("snow", 17) +
+    '</span><span><b>冰封牌</b>（第7关起）：被消除时只碎冰，下一回合才能真正消除。</span></li>' +
+    '<li style="display:flex;align-items:center;gap:.65rem"><span style="display:inline-flex;flex:none">' + suitIcon(5, 19) +
+    '</span><span><b>如意牌</b>（第10关起）：老酒鬼的宝贝，万能花色，可与任意花色凑三连。</span></li></ul></section>' +
+    '<section class="panel"><h2 class="brush">进度保存</h2><p style="margin-top:4px">' +
+    (storageOK
+      ? "解锁关卡、星级、成就、道具、每日挑战记录和当前牌局都保存在这台设备的浏览器里。退出页面再进来，点「继续上局」就能接着打；每位玩家在自己的设备上各玩各的，互不影响。"
+      : "当前浏览器不允许本地保存（如无痕模式），进度只能保留到关闭页面为止，游戏本身照常可玩。") +
+    '</p><div style="padding-top:.75rem;text-align:center">' + reset + '</div></section>' +
+    '</div></main></div>';
+}
+function renderAch() {
+  var cards = ACHIEVEMENTS.map(function (a) {
+    var got = progress.achievements.indexOf(a.id) >= 0;
+    return '<div style="display:flex;align-items:center;gap:.75rem;border-radius:1rem;padding:.9rem;' +
+      (got ? 'border:1px solid rgba(201,162,75,.6);background:rgba(18,48,56,.88)'
+        : 'border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.25);opacity:.6') + '">' +
+      '<span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:50%;' +
+      (got ? 'background:#c33b2e;color:#fff' : 'background:rgba(255,255,255,.1);color:#9db8ad') + '">' +
+      icon(got ? "award" : "lock", got ? 22 : 19) + '</span>' +
+      '<span><span style="display:block;font-weight:900;color:#f3ead3">' + a.name + '</span>' +
+      '<span style="display:block;font-size:12px;color:#9db8ad">' + a.desc + '</span></span>' +
+      (got ? '<span style="margin-left:auto;color:#e8c96a;display:inline-flex;flex:none">' + icon("sparkles", 16) + '</span>' : "") +
+      '</div>';
+  }).join("");
+  return '<div class="screen">' + backdrop(false) +
+    '<main class="wrap" style="padding-top:.75rem">' +
+    '<div style="display:flex;align-items:center;gap:.5rem">' +
+    '<button type="button" data-act="go-home" aria-label="返回首页" class="icon-btn">' + icon("chevron", 20) + '</button>' +
+    '<h1 class="brush" style="font-size:24px;color:#f3ead3">江湖成就</h1>' +
+    '<span style="margin-left:auto;font-size:14px;color:#9db8ad">' + progress.achievements.length + '/' + ACHIEVEMENTS.length + '</span></div>' +
+    '<div style="margin-top:1.25rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.65rem">' + cards + '</div>' +
+    '<button type="button" data-act="go-home" style="margin-top:1.5rem;display:flex;width:100%;align-items:center;' +
+    'justify-content:center;gap:.5rem;border-radius:999px;border:1px solid rgba(201,162,75,.5);padding:.75rem;font-weight:700;color:#f3ead3">' +
+    icon("home", 17) + '返回首页</button></main></div>';
+}
+function renderStory() {
+  if (!story) return "";
+  var line = story.lines[story.idx];
+  if (!line) return "";
+  var last = story.idx >= story.lines.length - 1;
+  var dots = story.lines.map(function (_, i) {
+    return '<span style="height:6px;border-radius:999px;width:' + (i === story.idx ? 16 : 6) +
+      'px;background:' + (i <= story.idx ? "#c9a24b" : "#3d5a55") + '"></span>';
+  }).join("");
+  return '<div class="modal-bg" style="align-items:flex-end;padding-bottom:2rem" role="dialog" aria-label="' + esc(story.title) + '">' +
+    '<div class="anim-rise" style="width:100%;max-width:28rem;border-radius:1rem;border:1px solid rgba(201,162,75,.5);' +
+    'padding:1rem;box-shadow:0 24px 50px rgba(0,0,0,.55);background:linear-gradient(165deg,#173a36,#0e2a2c)">' +
+    '<div style="margin-bottom:.75rem;display:flex;align-items:center;justify-content:space-between">' +
+    '<span class="brush" style="font-size:18px;color:#e8c96a">' + esc(story.title) + '</span>' +
+    '<button type="button" data-act="story-skip" aria-label="跳过剧情" style="border-radius:999px;' +
+    'border:1px solid rgba(157,184,173,.4);padding:4px 12px;font-size:12px;color:#9db8ad;min-height:32px">跳过</button></div>' +
+    '<div style="display:flex;gap:.75rem">' +
+    '<div style="display:flex;flex-direction:column;align-items:center;gap:4px">' + portrait(line.who, 62) +
+    '<span style="font-size:12px;font-weight:700;color:#f3ead3">' + CHARS[line.who].name + '</span>' +
+    '<span style="font-size:10px;color:#9db8ad;text-align:center">' + CHARS[line.who].title + '</span></div>' +
+    '<p style="min-height:84px;flex:1;font-size:15px;line-height:1.75;color:#f3ead3">' + esc(line.text) + '</p></div>' +
+    '<div style="margin-top:.75rem;display:flex;align-items:center;justify-content:space-between">' +
+    '<div style="display:flex;gap:6px" aria-hidden="true">' + dots + '</div>' +
+    '<button type="button" data-act="story-next" style="border-radius:999px;padding:.55rem 1.25rem;font-size:14px;' +
+    'font-weight:700;color:#231a05;background:linear-gradient(160deg,#e8c96a,#c9a24b)">' + (last ? "入局" : "继续") +
+    '</button></div></div></div>';
+}
+function renderResult() {
+  if (!showResult || !game || game.status === "playing") return "";
+  var stars = game.status === "won" ? starsFor(game.movesLeft, game.level.moves, game.score) : 0;
+  var inner = "";
+  if (game.status === "won") {
+    var bigStars = [1, 2, 3].map(function (s) {
+      return '<span class="' + (s <= stars ? "anim-star" : "") + '" style="color:' +
+        (s <= stars ? "#e8c96a" : "#3d5a55") + ';display:inline-flex;animation-delay:' + (0.15 * s) + 's">' +
+        icon("star", s === 2 ? 46 : 36, s <= stars ? "#e8c96a" : "none") + '</span>';
+    }).join("");
+    inner = '<div class="brush" style="font-size:36px;color:#ffe9a8">江湖告捷</div>' +
+      '<div style="margin-top:.75rem;display:flex;align-items:flex-end;justify-content:center;gap:.5rem" aria-label="' + stars + '星">' + bigStars + '</div>' +
+      '<div style="margin-top:.75rem;font-size:14px;color:#9db8ad">得分 <span style="font-size:20px;font-weight:900;color:#f3ead3">' +
+      game.score + '</span><span style="margin:0 .5rem">·</span>剩余 ' + game.movesLeft + ' 步' +
+      '<span style="margin:0 .5rem">·</span>最高连击 ×' + Math.max(1, game.maxChain) + '</div>' +
+      '<div style="margin-top:1.25rem;display:flex;flex-direction:column;gap:.5rem">' +
+      (game.mode === "level" && game.level.id < 12
+        ? '<button type="button" data-act="next-level" class="gold-btn">下一关 · ' + LEVELS[game.level.id].place + '</button>' : "") +
+      (game.mode === "level" && game.level.id >= 12
+        ? '<div class="brush" style="font-size:20px;color:#7ee2b8">花朝雅集 · 花朝卷成啦</div>' : "") +
+      '<div style="display:flex;gap:.5rem">' +
+      '<button type="button" data-act="replay" class="ghost-btn">再来一局</button>' +
+      '<button type="button" data-act="go-map" class="ghost-btn">关卡地图</button></div></div>';
+  } else {
+    inner = '<div class="brush" style="font-size:36px;color:#f3ead3">步数已尽</div>' +
+      '<p style="margin-top:.75rem;font-size:14px;line-height:1.75;color:#9db8ad">还差一点——' +
+      game.level.goals.map(function (g) {
+        return SUITS[g.suit].name + " " + Math.min(game.collected[g.suit] || 0, g.count) + "/" + g.count;
+      }).join("，") + '。江湖路远，再试一次。</p>' +
+      '<div style="margin-top:1.25rem;display:flex;flex-direction:column;gap:.5rem">' +
+      (progress.items.wine > 0
+        ? '<button type="button" data-act="item" data-item="wine" class="gold-btn">' + icon("wine", 18) + '喝添步酒 · +5步继续</button>' : "") +
+      '<button type="button" data-act="replay" class="ghost-btn" style="flex:none">重新挑战</button>' +
+      '<button type="button" data-act="go-map" style="border-radius:999px;padding:.55rem;font-size:14px;color:#9db8ad">返回地图</button></div>';
+  }
+  return '<div class="modal-bg" style="align-items:center;padding:1.25rem" role="dialog" aria-label="' +
+    (game.status === "won" ? "通关" : "失败") + '">' +
+    '<div class="anim-rise" style="width:100%;max-width:24rem;border-radius:1.5rem;border:1px solid rgba(201,162,75,.6);' +
+    'padding:1.5rem;text-align:center;box-shadow:0 24px 50px rgba(0,0,0,.55);background:linear-gradient(165deg,#173a36,#0c2426)">' +
+    inner + '</div></div>';
+}
+function renderGame() {
+  var cols = game.cols.length;
+  var cardW = Math.min(76, Math.max(30, (boardSize.w - 12 - (cols - 1) * 3) / cols));
+  var cardH = cardW * 1.4;
+  var colH = Math.max(0, boardSize.h - 8);
+  var availH = Math.max(cardH, colH - 10);
+  var desiredUp = Math.min(62, cardH * 0.78);
+  var desiredDown = Math.min(34, cardH * 0.42);
+  var stacks = game.cols.map(function (col) {
+    var under = col.slice(0, -1);
+    return { up: under.filter(function (c) { return c.faceUp; }).length,
+      down: under.filter(function (c) { return !c.faceUp; }).length };
+  });
+  function stackOf(ou, od) {
+    return Math.max.apply(null, [0].concat(stacks.map(function (s) { return s.up * ou + s.down * od; })));
+  }
+  var desiredStack = stackOf(desiredUp, desiredDown);
+  var fit = desiredStack > 0 ? Math.min(1, Math.max(0, (availH - cardH) / desiredStack)) : 1;
+  var offsetUp = Math.max(14, desiredUp * fit);
+  var offsetDown = Math.max(9, desiredDown * fit);
+  var actualStack = stackOf(offsetUp, offsetDown);
+  if (cardH + actualStack > availH && actualStack > 0) {
+    var k = Math.max(0, availH - cardH) / actualStack;
+    offsetUp *= k; offsetDown *= k;
+  }
+  var tallest = cardH + stackOf(offsetUp, offsetDown);
+  var boardPadTop = Math.max(2, Math.min(260, (colH - tallest) / 2));
+
+  var goals = game.level.goals.map(function (g) {
+    var got = Math.min(game.collected[g.suit] || 0, g.count);
+    var done = got >= g.count;
+    return '<div style="display:flex;align-items:center;gap:6px" aria-label="收集' + SUITS[g.suit].name + " " + got + "/" + g.count + '">' +
+      '<span style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:' +
+      SUITS[g.suit].soft + '">' + suitIcon(g.suit, 19) + '</span><div>' +
+      '<div style="white-space:nowrap;font-size:12px;font-weight:700;line-height:1;color:' + (done ? "#7ee2b8" : "#f3ead3") + '">' +
+      '<span' + (done ? "" : ' style="color:#ffe9a8"') + '>' + SUITS[g.suit].name + '</span> ' + got + '/' + g.count + (done ? " ✓" : "") + '</div>' +
+      '<div style="margin-top:4px;height:6px;width:48px;overflow:hidden;border-radius:999px;background:rgba(255,255,255,.15)">' +
+      '<div style="height:100%;border-radius:999px;transition:width .5s;width:' + ((got / g.count) * 100) +
+      '%;background:' + SUITS[g.suit].color + '"></div></div></div></div>';
+  }).join("");
+
+  var columns = game.cols.map(function (col, colIdx) {
+    var top = boardPadTop;
+    var tops = col.map(function (card, i) {
+      var t = top;
+      if (i < col.length - 1) top += card.faceUp ? offsetUp : offsetDown;
+      return t;
+    });
+    var inner = "";
+    if (col.length === 0) {
+      inner = '<button type="button" data-empty="' + colIdx + '" aria-label="空列 ' + (colIdx + 1) + '"' +
+        ' style="position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;' +
+        'border-radius:7px;border:2px dashed rgba(201,162,75,.45);color:rgba(201,162,75,.8);width:' + cardW +
+        'px;height:' + cardH + 'px;top:' + boardPadTop + 'px"><span class="brush" style="font-size:16px">空</span></button>';
+    }
+    inner += col.map(function (card, idx) {
+      var isSel = !!sel && sel.col === colIdx && idx >= sel.index;
+      var isHint = !!hint && ((hint.from === colIdx && idx >= hint.index) ||
+        (hint.to === colIdx && idx === col.length - 1));
+      var dragOff = drag && drag.col === colIdx && idx >= drag.index ? { x: drag.dx, y: drag.dy } : null;
+      return '<div data-card="' + colIdx + ':' + idx + '" role="button" aria-label="' +
+        (card.faceUp ? SUITS[card.suit].name + RANK_CN[card.rank] : "暗牌") + '"' +
+        ' style="position:absolute;left:50%;cursor:pointer;top:' + tops[idx] + 'px;margin-left:' + (-cardW / 2) +
+        'px;z-index:' + (dragOff ? 60 + idx : idx) + ';pointer-events:' + (dragOff ? "none" : "auto") + '">' +
+        cardHTML(card, cardW, { selected: isSel && !dragOff, hinted: isHint,
+          eliminating: !!eliminating[card.id], flipped: !!flippedIds[card.id],
+          dealt: !!dealtIds[card.id], drag: dragOff }) + '</div>';
+    }).join("");
+    return '<div data-col="' + colIdx + '" class="' + (shakeCol === colIdx ? "anim-shake" : "") +
+      '" style="position:relative;flex:1">' + inner + '</div>';
+  }).join("");
+
+  var burstHTML = bursts.map(function (b) {
+    var parts = "";
+    for (var i = 0; i < 16; i++) {
+      var angle = (i / 16) * Math.PI * 2 + (b.id % 7) * 0.3;
+      var dist = 46 + ((i * 29 + b.id * 13) % 55);
+      parts += '<span class="particle" style="width:' + (7 + (i % 3) * 3) + 'px;height:' + (6 + (i % 3) * 2) +
+        'px;background:' + (i % 3 === 0 ? "#e8c96a" : SUITS[b.suit].color) + ';opacity:.95;--dx:' +
+        (Math.cos(angle) * dist).toFixed(1) + 'px;--dy:' + (Math.sin(angle) * dist - 26).toFixed(1) +
+        'px;--rot:' + ((i * 67) % 320 - 160) + 'deg"></span>';
+    }
+    return '<div style="pointer-events:none;position:absolute;z-index:40;left:' + b.xPct + '%;top:' + b.yPct + '%">' + parts + '</div>';
+  }).join("");
+  var floatHTML = floatWords.map(function (f) {
+    return '<div class="float-word" style="left:' + f.xPct + '%;top:' + (f.big ? "30%" : "38%") + '">' +
+      '<div class="brush" style="font-size:' + (f.big ? 48 : 30) + 'px;color:#ffe9a8">' + esc(f.text) + '</div>' +
+      (f.sub ? '<div style="margin-top:4px;font-size:14px;font-weight:700;color:#f3ead3">' + esc(f.sub) + '</div>' : "") + '</div>';
+  }).join("");
+
+  var itemBtns = ITEM_DEFS.map(function (d) {
+    var count = progress.items[d.key];
+    var active = itemMode === d.key;
+    return '<button type="button" data-act="item" data-item="' + d.key + '" aria-label="' + d.name + '，剩余' + count + '"' +
+      ' style="position:relative;display:flex;flex:1;flex-direction:column;align-items:center;gap:2px;border-radius:12px;' +
+      'padding:6px 0;min-height:48px;' +
+      (active ? 'background:#c9a24b;color:#231a05'
+        : count > 0 ? 'background:rgba(255,255,255,.08);color:#f3ead3'
+        : 'background:rgba(255,255,255,.04);color:rgba(157,184,173,.6)') + '">' +
+      icon(d.icon, 19) + '<span style="font-size:10px;font-weight:700;line-height:1">' + d.name + '</span>' +
+      '<span style="position:absolute;right:4px;top:4px;display:flex;align-items:center;justify-content:center;' +
+      'height:16px;min-width:16px;border-radius:999px;padding:0 2px;font-size:10px;font-weight:900;' +
+      (active ? 'background:#231a05;color:#e8c96a' : 'background:#c33b2e;color:#fff') + '">' + count + '</span></button>';
+  }).join("");
+  var toolBtn = function (act, label, ic) {
+    return '<button type="button" data-act="' + act + '" aria-label="' + label + '"' +
+      ' style="display:flex;flex:1;flex-direction:column;align-items:center;gap:2px;border-radius:12px;' +
+      'padding:6px 0;min-height:48px;background:rgba(255,255,255,.08);color:#f3ead3">' +
+      icon(ic, 19) + '<span style="font-size:10px;font-weight:700;line-height:1">' + label + '</span></button>';
+  };
+
+  return '<div style="position:relative;display:flex;flex-direction:column;height:100dvh;max-width:35rem;margin:0 auto;overflow:hidden">' +
+    backdrop(true) +
+    (grandFlash ? '<div class="anim-grand" style="pointer-events:none;position:absolute;inset:0;z-index:40;' +
+      'background:radial-gradient(circle at 50% 45%,rgba(255,236,170,.95),rgba(201,162,75,.45) 45%,transparent 75%)"></div>' : "") +
+    '<div style="position:relative;z-index:10;display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem 0">' +
+    '<button type="button" data-act="go-home" aria-label="返回首页" class="icon-btn">' + icon("chevron", 20) + '</button>' +
+    '<div style="min-width:0;flex:1;text-align:center">' +
+    '<div class="brush" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:20px;line-height:1.25;color:#f3ead3">' +
+    (game.mode === "daily" ? "每日挑战" : "第" + game.level.id + "关 · " + game.level.place) + '</div>' +
+    '<div style="font-size:11px;color:#9db8ad">' +
+    (game.mode === "daily" ? game.dateStr : CHAPTERS[game.level.chapter]) + '</div></div>' +
+    '<button type="button" data-act="mute" aria-label="' + (progress.muted ? "取消静音" : "静音") + '" class="icon-btn">' +
+    icon(progress.muted ? "mute" : "volume", 18) + '</button>' +
+    '<button type="button" data-act="replay" aria-label="重新开始本关" class="icon-btn">' + icon("rotate", 18) + '</button></div>' +
+    '<div style="position:relative;z-index:10;margin:.5rem .75rem 0;display:flex;align-items:center;gap:.5rem;' +
+    'border-radius:1rem;border:1px solid rgba(201,162,75,.35);background:rgba(0,0,0,.3);padding:.5rem .75rem">' +
+    '<div style="display:flex;flex:1;flex-wrap:wrap;align-items:center;column-gap:.75rem;row-gap:4px">' + goals + '</div>' +
+    '<div style="text-align:center"><div style="font-size:18px;font-weight:900;line-height:1;color:' +
+    (game.movesLeft <= 5 ? "#ff8a75" : "#f3ead3") + '">' + game.movesLeft + '</div>' +
+    '<div style="margin-top:2px;font-size:10px;color:#9db8ad">剩余步数</div></div>' +
+    '<div style="text-align:center"><div style="font-size:18px;font-weight:900;line-height:1;color:#e8c96a">' +
+    game.score + '</div><div style="margin-top:2px;font-size:10px;color:#9db8ad">分数</div></div>' +
+    (comboShown >= 2 ? '<div class="anim-rise" style="border-radius:999px;background:#c33b2e;padding:4px 10px;' +
+      'font-size:12px;font-weight:900;color:#fff">连击 ×' + comboShown + '</div>' : "") +
+    '</div>' +
+    '<div style="position:relative;z-index:10;flex:1;min-height:0">' +
+    '<div id="board" class="' + (screenShake ? "anim-screen-shake" : "") +
+    '" style="position:relative;height:100%;padding:.5rem 6px 0;touch-action:none">' +
+    '<div style="display:flex;height:100%;gap:3px">' + columns + '</div>' +
+    burstHTML + floatHTML +
+    (toastMsg ? '<div class="anim-rise" style="pointer-events:none;position:absolute;left:0;right:0;bottom:.5rem;' +
+      'z-index:40;display:flex;justify-content:center;padding:0 1rem">' +
+      '<span style="border-radius:999px;border:1px solid rgba(201,162,75,.5);background:rgba(0,0,0,.72);' +
+      'padding:6px 16px;text-align:center;font-size:13px;color:#f3ead3">' + esc(toastMsg) + '</span></div>' : "") +
+    '</div></div>' +
+    '<div style="position:relative;z-index:10;padding:4px .5rem .5rem">' +
+    '<div style="display:flex;gap:6px;border-radius:1rem;border:1px solid rgba(201,162,75,.35);background:rgba(0,0,0,.35);padding:6px">' +
+    itemBtns + toolBtn("undo", "撤销", "undo") + toolBtn("hint", "提示", "bulb") +
+    '<button type="button" data-act="deal" aria-label="发牌，牌堆剩余' + game.dealsLeft + '次" ' +
+    (game.dealsLeft <= 0 ? "disabled" : "") +
+    ' style="position:relative;display:flex;flex:1;flex-direction:column;align-items:center;gap:2px;border-radius:12px;' +
+    'padding:6px 0;min-height:48px;' +
+    (game.dealsLeft > 0 ? 'color:#231a05;background:linear-gradient(160deg,#e8c96a,#c9a24b)'
+      : 'background:rgba(255,255,255,.04);color:rgba(157,184,173,.6)') + '">' +
+    icon("layers", 19) + '<span style="font-size:10px;font-weight:700;line-height:1">发牌</span>' +
+    '<span style="position:absolute;right:4px;top:4px;display:flex;align-items:center;justify-content:center;height:16px;' +
+    'min-width:16px;border-radius:999px;padding:0 2px;font-size:10px;font-weight:900;background:#c33b2e;color:#fff">' +
+    game.dealsLeft + '</span></button>' +
+    '</div></div>' + renderStory() + renderResult() + '</div>';
+}
+function render() {
+  var html;
+  if (curScreen === "game" && game) html = renderGame();
+  else if (curScreen === "map") html = renderMap();
+  else if (curScreen === "help") html = renderHelp();
+  else if (curScreen === "ach") html = renderAch();
+  else html = renderHome();
+  if (achToast) {
+    html += '<div class="ach-toast anim-rise" role="status"><span>' + icon("trophy", 16) + esc(achToast) + '</span></div>';
+  }
+  document.getElementById("app").innerHTML = html;
+  if (curScreen === "game") measureBoard();
+}
+function measureBoard() {
+  var el = document.getElementById("board");
+  if (!el) return;
+  var w = el.clientWidth, h = el.clientHeight;
+  if (w > 0 && h > 0 && (Math.abs(w - boardSize.w) > 2 || Math.abs(h - boardSize.h) > 2)) {
+    boardSize = { w: w, h: h };
+    render();
+  }
+}
+window.addEventListener("resize", function () {
+  if (curScreen === "game") { boardSize = { w: 0, h: 0 }; render(); }
+});
+
+/* ---------------- 事件 ---------------- */
+document.addEventListener("click", function (e) {
+  var emptyBtn = e.target.closest ? e.target.closest("[data-empty]") : null;
+  if (emptyBtn) { tapEmptyCol(Number(emptyBtn.getAttribute("data-empty"))); return; }
+  var btn = e.target.closest ? e.target.closest("[data-act]") : null;
+  if (!btn) return;
+  var act = btn.getAttribute("data-act");
+  if (act === "go-home") { saveAll(); savedSession = sessionSnapshot() || savedSession; goScreen("home"); }
+  else if (act === "go-map") { showResult = false; goScreen("map"); }
+  else if (act === "go-help") { resetArmed = false; goScreen("help"); }
+  else if (act === "go-ach") goScreen("ach");
+  else if (act === "start-continue") startGame(continueLevel(), "level");
+  else if (act === "start-daily") startGame(dailyLevel(todayStr()), "daily", false);
+  else if (act === "start-level") startGame(LEVELS[Number(btn.getAttribute("data-level")) - 1], "level");
+  else if (act === "resume") resumeSession();
+  else if (act === "mute") {
+    var p = clone(progress); p.muted = !p.muted; setProgress(p); render();
+  }
+  else if (act === "replay") { if (game) startGame(game.level, game.mode, false); }
+  else if (act === "next-level") { showResult = false; startGame(LEVELS[game.level.id], "level"); }
+  else if (act === "item") useItem(btn.getAttribute("data-item"));
+  else if (act === "undo") undo();
+  else if (act === "hint") giveHint();
+  else if (act === "deal") deal();
+  else if (act === "story-next") {
+    if (story.idx >= story.lines.length - 1) story.onDone();
+    else { story.idx += 1; render(); }
+  }
+  else if (act === "story-skip") { if (story) story.onDone(); }
+  else if (act === "reset-arm") { resetArmed = true; render(); }
+  else if (act === "reset-cancel") { resetArmed = false; render(); }
+  else if (act === "reset-confirm") {
+    resetArmed = false;
+    game = null; savedSession = null;
+    setProgress(defaultProgress());
+    saveAll();
+    goScreen("home");
+  }
+});
+document.addEventListener("pointerdown", function (e) {
+  var el = e.target.closest ? e.target.closest("[data-card]") : null;
+  if (!el || curScreen !== "game") return;
+  var parts = el.getAttribute("data-card").split(":");
+  pointerStart = { col: Number(parts[0]), index: Number(parts[1]), x: e.clientX, y: e.clientY };
+});
+document.addEventListener("pointermove", function (e) {
+  var start = pointerStart;
+  if (!start || !game || busy || curScreen !== "game") return;
+  var dx = e.clientX - start.x, dy = e.clientY - start.y;
+  if (Math.abs(dx) + Math.abs(dy) > 12 && movableFrom(game.cols[start.col], start.index)) {
+    drag = { col: start.col, index: start.index, dx: dx, dy: dy };
+    sel = { col: start.col, index: start.index };
+    render();
+  } else if (drag) {
+    drag.dx = dx; drag.dy = dy;
+    render();
+  }
+});
+document.addEventListener("pointerup", function (e) {
+  var start = pointerStart;
+  pointerStart = null;
+  if (!start || curScreen !== "game") { drag = null; return; }
+  var wasDrag = drag;
+  drag = null;
+  if (wasDrag) {
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    var colEl = el && el.closest ? el.closest("[data-col]") : null;
+    var to = colEl ? Number(colEl.getAttribute("data-col")) : NaN;
+    if (!isNaN(to) && to !== wasDrag.col) { doMove(wasDrag.col, wasDrag.index, to); return; }
+    render();
+    return;
+  }
+  tapCard(start.col, start.index);
+});
+document.addEventListener("pointercancel", function () {
+  pointerStart = null;
+  if (drag) { drag = null; render(); }
+});
+
+render();
+})();
+</script>
+</body>
+</html>
